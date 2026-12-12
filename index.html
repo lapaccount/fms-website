@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام إدارة تاجر الإطارات - مديح شمسيه</title>
+  <title>نظام إدارة تاجر الإطارات </title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -15,9 +16,15 @@
       --navy: #0f294a;
       --navy-hover: #173a66;
       --border: #d1d5db;
+      --danger: #b91c1c;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
 
     body {
       background-color: var(--bg-light);
@@ -40,8 +47,16 @@
       padding: 28px;
     }
 
-    .auth-box h2 { color: var(--navy); margin-bottom: 8px; }
-    .auth-box p { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
+    .auth-box h2 {
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .auth-box p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
 
     .seller-header {
       background: var(--surface-white);
@@ -118,6 +133,13 @@
       flex-wrap: wrap;
     }
 
+    .panel-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
     .panel-title {
       font-size: 20px;
       font-weight: 800;
@@ -135,7 +157,9 @@
       cursor: pointer;
     }
 
-    .btn-navy:hover { background: var(--navy-hover); }
+    .btn-navy:hover {
+      background: var(--navy-hover);
+    }
 
     .btn-outline {
       background: var(--surface-white);
@@ -148,10 +172,46 @@
       cursor: pointer;
     }
 
+    .btn-danger {
+      background: var(--danger);
+      color: var(--surface-white);
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .types-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
       gap: 14px;
+    }
+
+    .card-selectable-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .card-selectable-wrap .type-big-btn {
+      width: 100%;
+    }
+
+    .delete-check {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--danger);
+      flex-shrink: 0;
+    }
+
+    .card-delete-check {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
     }
 
     .type-big-btn {
@@ -198,9 +258,27 @@
       flex-wrap: wrap;
     }
 
-    .tx-main { font-weight: 700; color: var(--text-dark); }
-    .tx-sub { font-size: 13px; color: var(--text-muted); }
-    .tx-amount { font-weight: 800; font-size: 16px; color: var(--navy); }
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tx-main {
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .tx-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tx-amount {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--navy);
+    }
 
     table {
       width: 100%;
@@ -208,7 +286,8 @@
       margin-top: 10px;
     }
 
-    th, td {
+    th,
+    td {
       border: 1px solid var(--border);
       padding: 10px 12px;
       text-align: right;
@@ -219,6 +298,14 @@
       background: var(--surface-gray);
       color: var(--text-dark);
       font-weight: 700;
+    }
+
+    .editable-cell {
+      cursor: pointer;
+    }
+
+    .editable-cell:hover {
+      background-color: #f3f6fa;
     }
 
     .form-box {
@@ -237,7 +324,8 @@
       margin-bottom: 12px;
     }
 
-    input, select {
+    input,
+    select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
@@ -258,16 +346,19 @@
       font-size: 15px;
     }
 
-    .hidden { display: none !important; }
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
+
 <body>
   <div class="container">
     <div id="auth-section" class="auth-box">
       <h2>دخول التاجر</h2>
       <p>سجّل دخولك أو أنشئ حساباً واكتب اسم التاجر للوصول إلى بضائعك وأرصدة العملاء.</p>
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <input type="text" id="auth-seller-name" placeholder="اسم التاجر (مثال: مديح شمسيه)"  />
+        <input type="text" id="auth-seller-name" placeholder="اسم التاجر " />
         <input type="email" id="auth-email" placeholder="البريد الإلكتروني" />
         <input type="password" id="auth-password" placeholder="كلمة المرور" />
         <button class="btn-navy" onclick="signIn()">تسجيل الدخول</button>
@@ -283,7 +374,7 @@
           <button class="btn-outline" onclick="signOut()">خروج</button>
         </div>
 
-        <div class="seller-name" id="seller-name-display">مديح شمسيه</div>
+        <div class="seller-name" id="seller-name-display"></div>
         <div class="total-inventory-value" id="total-inventory-display">إجمالي سعر البضاعة: 0.00 ج.م</div>
 
         <div class="main-tabs">
@@ -296,7 +387,12 @@
       <div id="view-transactions" class="panel">
         <div class="panel-header">
           <div class="panel-title">معاملات اليوم</div>
-          <button class="btn-navy" onclick="toggleForm('tx-form')">+ إضافة معامله</button>
+          <div class="panel-actions">
+            <button class="btn-navy" onclick="toggleForm('tx-form')">+ إضافة معامله</button>
+            <button class="btn-outline" id="toggle-delete-tx-btn" onclick="toggleDeleteMode('tx')">حذف</button>
+            <button class="btn-danger hidden" id="confirm-delete-tx-btn" onclick="confirmDeleteSelected('tx')">تأكيد الحذف</button>
+            <button class="btn-outline hidden" id="cancel-delete-tx-btn" onclick="cancelDeleteMode('tx')">إلغاء</button>
+          </div>
         </div>
 
         <div id="tx-form" class="form-box">
@@ -321,17 +417,22 @@
       <div id="view-goods" class="panel hidden">
         <div class="panel-header">
           <div class="panel-title" id="goods-heading">أنواع البضائع (الإطارات)</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div class="panel-actions">
             <button class="btn-outline hidden" id="back-to-types-btn" onclick="backToTypes()">← رجوع للأنواع</button>
-            <button class="btn-navy" onclick="onAddTypeOrSizeClick()">+ إضافة نوع</button>
+            <button class="btn-navy" onclick="onAddTypeOrSizeClick()">تعديل / اضافه نوع</button>
+            <button class="btn-outline" id="toggle-delete-types-btn" onclick="toggleDeleteMode('types')">حذف</button>
+            <button class="btn-danger hidden" id="confirm-delete-types-btn" onclick="confirmDeleteSelected('types')">تأكيد الحذف</button>
+            <button class="btn-outline hidden" id="cancel-delete-types-btn" onclick="cancelDeleteMode('types')">إلغاء</button>
           </div>
         </div>
 
         <div id="add-type-form" class="form-box">
           <div class="form-grid">
-            <input type="text" id="new-type-name" placeholder="اكتب اسم النوع أو الماركة (مثلاً: ميشلان، بريدجستون، نقل)" />
+            <input type="text" id="new-type-name"
+              placeholder="اكتب اسم النوع أو الماركة (مثلاً: ميشلان، بريدجستون، نقل)" />
           </div>
           <button class="btn-navy" onclick="saveTireType()">حفظ النوع</button>
+          <button class="btn-outline" type="button" onclick="cancelAddTypeForm()">إلغاء</button>
         </div>
 
         <div id="add-tire-form" class="form-box">
@@ -350,6 +451,7 @@
           <table>
             <thead>
               <tr>
+                <th class="tires-select-col hidden" style="width:44px;">تحديد</th>
                 <th>المقاس</th>
                 <th>العدد</th>
                 <th>سعر الإطار</th>
@@ -364,7 +466,12 @@
       <div id="view-customers" class="panel hidden">
         <div class="panel-header">
           <div class="panel-title">العملاء</div>
-          <button class="btn-navy" onclick="toggleForm('add-customer-form')">+ إضافة عميل</button>
+          <div class="panel-actions">
+            <button class="btn-navy" onclick="toggleForm('add-customer-form')">+ إضافة عميل</button>
+            <button class="btn-outline" id="toggle-delete-customers-btn" onclick="toggleDeleteMode('customers')">حذف</button>
+            <button class="btn-danger hidden" id="confirm-delete-customers-btn" onclick="confirmDeleteSelected('customers')">تأكيد الحذف</button>
+            <button class="btn-outline hidden" id="cancel-delete-customers-btn" onclick="cancelDeleteMode('customers')">إلغاء</button>
+          </div>
         </div>
 
         <div id="add-customer-form" class="form-box">
@@ -373,6 +480,7 @@
             <input type="text" id="customer-phone-input" placeholder="رقم الهاتف (اختياري)" />
           </div>
           <button class="btn-navy" onclick="saveCustomer()">حفظ العميل</button>
+          <button class="btn-outline" type="button" onclick="cancelAddCustomerForm()">إلغاء</button>
         </div>
 
         <div id="customers-list" class="types-grid" style="margin-bottom:20px;"></div>
@@ -388,7 +496,6 @@
   </div>
 
   <script>
-    // استبدلي القيمتين التاليتين ببيانات مشروعك من Supabase
     const SUPABASE_URL = "https://zfxbcvlhisrdiauwnpcm.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_JuX7fwQ1QNmOEL8IlAcheg_N0L86KZc";
 
@@ -399,7 +506,17 @@
     let selectedTypeId = null;
     let selectedTypeName = "";
     let allTires = [];
+    let allTireTypes = [];
     let allCustomers = [];
+    let allTransactions = [];
+    let pendingTireEdits = {};
+
+    const deleteModeState = {
+      types: false,
+      tires: false,
+      customers: false,
+      tx: false
+    };
 
     function getEnteredSellerName() {
       const val = document.getElementById("auth-seller-name")?.value.trim();
@@ -420,31 +537,32 @@
       }
       initApp();
     }
-async function signUp() {
-  const email = document.getElementById("auth-email").value.trim();
-  const password = document.getElementById("auth-password").value;
-  const sellerName = getEnteredSellerName().trim();
 
-  const { data, error } = await sb.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        seller_name: sellerName
+    async function signUp() {
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const sellerName = getEnteredSellerName().trim();
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            seller_name: sellerName
+          }
+        }
+      });
+
+      if (error) return showAuthMsg(error.message);
+
+      if (data.user && sellerName) {
+        await sb
+          .from("seller_profiles")
+          .upsert({ id: data.user.id, seller_name: sellerName }, { onConflict: "id" });
       }
+
+      showAuthMsg("تم إنشاء الحساب. إذا طُلب تأكيد البريد الإلكتروني ففعّله ثم سجّل الدخول.");
     }
-  });
-
-  if (error) return showAuthMsg(error.message);
-
-  if (data.user && sellerName) {
-    await sb
-      .from("seller_profiles")
-      .upsert({ id: data.user.id, seller_name: sellerName }, { onConflict: "id" });
-  }
-
-  showAuthMsg("تم إنشاء الحساب. إذا طُلب تأكيد البريد الإلكتروني ففعّله ثم سجّل الدخول.");
-}
 
     async function signOut() {
       await sb.auth.signOut();
@@ -495,6 +613,81 @@ async function signUp() {
       el.style.display = el.style.display === "block" ? "none" : "block";
     }
 
+    function toggleDeleteMode(scope) {
+      deleteModeState[scope] = !deleteModeState[scope];
+      syncDeleteUi(scope);
+    }
+
+    function cancelDeleteMode(scope) {
+      deleteModeState[scope] = false;
+      syncDeleteUi(scope);
+    }
+
+    function syncDeleteUi(scope) {
+      const active = deleteModeState[scope];
+
+      if (scope === "types") {
+        document.getElementById("toggle-delete-types-btn")?.classList.toggle("hidden", active);
+        document.getElementById("confirm-delete-types-btn")?.classList.toggle("hidden", !active);
+        document.getElementById("cancel-delete-types-btn")?.classList.toggle("hidden", !active);
+        renderTireTypes(allTireTypes, allTires);
+      } else if (scope === "tires") {
+        document.getElementById("toggle-delete-tires-btn")?.classList.toggle("hidden", active);
+        document.getElementById("confirm-delete-tires-btn")?.classList.toggle("hidden", !active);
+        document.getElementById("cancel-delete-tires-btn")?.classList.toggle("hidden", !active);
+        document.querySelectorAll(".tires-select-col").forEach(el => {
+          el.classList.toggle("hidden", !active);
+        });
+      } else if (scope === "customers") {
+        document.getElementById("toggle-delete-customers-btn")?.classList.toggle("hidden", active);
+        document.getElementById("confirm-delete-customers-btn")?.classList.toggle("hidden", !active);
+        document.getElementById("cancel-delete-customers-btn")?.classList.toggle("hidden", !active);
+        renderCustomers(allCustomers);
+      } else if (scope === "tx") {
+        document.getElementById("toggle-delete-tx-btn")?.classList.toggle("hidden", active);
+        document.getElementById("confirm-delete-tx-btn")?.classList.toggle("hidden", !active);
+        document.getElementById("cancel-delete-tx-btn")?.classList.toggle("hidden", !active);
+        renderTodayTransactions(allTransactions, allCustomers);
+      }
+    }
+
+    async function confirmDeleteSelected(scope) {
+      let selector = "";
+      let tableName = "";
+
+      if (scope === "types") {
+        selector = '.delete-check[data-scope="types"]:checked';
+        tableName = "tire_types";
+      } else if (scope === "tires") {
+        selector = '.delete-check[data-scope="tires"]:checked';
+        tableName = "tires";
+      } else if (scope === "customers") {
+        selector = '.delete-check[data-scope="customers"]:checked';
+        tableName = "customers";
+      } else if (scope === "tx") {
+        selector = '.delete-check[data-scope="tx"]:checked';
+        tableName = "transactions";
+      }
+
+      const ids = Array.from(document.querySelectorAll(selector)).map(cb => cb.value);
+      if (!ids.length) return;
+
+      for (const id of ids) {
+        await sb.from(tableName).delete().eq("id", id);
+      }
+
+      if (scope === "types" && ids.includes(String(selectedTypeId))) {
+        backToTypes();
+      }
+
+      deleteModeState[scope] = true;
+      await loadAllData();
+      syncDeleteUi(scope);
+      if (scope === "tires" && selectedTypeId) {
+        renderSelectedTypeDetails();
+      }
+    }
+
     async function loadAllData() {
       const [{ data: tires }, { data: types }, { data: customers }, { data: txs }] = await Promise.all([
         sb.from("tires").select("*").order("created_at", { ascending: false }),
@@ -504,17 +697,19 @@ async function signUp() {
       ]);
 
       allTires = tires || [];
+      allTireTypes = types || [];
       allCustomers = customers || [];
+      allTransactions = txs || [];
 
       const totalInventory = allTires.reduce((sum, t) => sum + (Number(t.quantity) * Number(t.unit_price)), 0);
       document.getElementById("total-inventory-display").textContent =
         `إجمالي سعر البضاعة: ${totalInventory.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
 
-      renderTireTypes(types || [], allTires);
+      renderTireTypes(allTireTypes, allTires);
       if (selectedTypeId) renderSelectedTypeDetails();
       renderCustomers(allCustomers);
       populateSelects(allCustomers, allTires);
-      renderTodayTransactions(txs || [], allCustomers);
+      renderTodayTransactions(allTransactions, allCustomers);
     }
 
     function onAddTypeOrSizeClick() {
@@ -523,6 +718,24 @@ async function signUp() {
       } else {
         toggleForm("add-tire-form");
       }
+    }
+
+    function openAddTypeForm() {
+      const form = document.getElementById("add-type-form");
+      if (!form) return;
+      form.style.display = "block";
+      const input = document.getElementById("new-type-name");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    function cancelAddTypeForm() {
+      const input = document.getElementById("new-type-name");
+      if (input) input.value = "";
+      const form = document.getElementById("add-type-form");
+      if (form) form.style.display = "none";
     }
 
     async function saveTireType() {
@@ -537,26 +750,51 @@ async function signUp() {
     function renderTireTypes(types, tires) {
       const grid = document.getElementById("tire-types-grid");
       grid.innerHTML = "";
+      const selecting = deleteModeState.types;
+
       types.forEach(type => {
         const items = tires.filter(t => t.tire_type_id === type.id);
         const qtySum = items.reduce((s, x) => s + Number(x.quantity), 0);
         const valSum = items.reduce((s, x) => s + (Number(x.quantity) * Number(x.unit_price)), 0);
 
+        const wrap = document.createElement("div");
+        wrap.className = "card-selectable-wrap";
+
+        if (selecting) {
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = type.id;
+          cb.className = "delete-check card-delete-check";
+          cb.setAttribute("data-scope", "types");
+          cb.onclick = (e) => e.stopPropagation();
+          wrap.appendChild(cb);
+        }
+
         const btn = document.createElement("button");
         btn.className = "type-big-btn";
-        btn.onclick = () => openTypePage(type.id, type.type_name);
+        btn.onclick = () => {
+          if (selecting) {
+            const cb = wrap.querySelector(".delete-check");
+            if (cb) cb.checked = !cb.checked;
+            return;
+          }
+          openTypePage(type.id, type.type_name);
+        };
         btn.innerHTML = `
           <h3>${type.type_name}</h3>
           <div class="meta">العدد: ${qtySum} إطار</div>
           <div class="meta">إجمالي السعر: ${valSum.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
         `;
-        grid.appendChild(btn);
+        wrap.appendChild(btn);
+        grid.appendChild(wrap);
       });
     }
 
     function openTypePage(typeId, typeName) {
       selectedTypeId = typeId;
       selectedTypeName = typeName;
+      deleteModeState.types = false;
+      syncDeleteUi("types");
       document.getElementById("goods-heading").textContent = `نوع: ${typeName}`;
       document.getElementById("tire-types-grid").classList.add("hidden");
       document.getElementById("add-type-form").style.display = "none";
@@ -568,33 +806,183 @@ async function signUp() {
     function backToTypes() {
       selectedTypeId = null;
       selectedTypeName = "";
+      deleteModeState.tires = false;
       document.getElementById("goods-heading").textContent = "أنواع البضائع (الإطارات)";
       document.getElementById("tire-types-grid").classList.remove("hidden");
       document.getElementById("back-to-types-btn").classList.add("hidden");
       document.getElementById("selected-type-details").classList.add("hidden");
       document.getElementById("add-tire-form").style.display = "none";
+      renderTireTypes(allTireTypes, allTires);
     }
 
     function renderSelectedTypeDetails() {
-      const items = allTires.filter(t => t.tire_type_id === selectedTypeId);
-      const qtySum = items.reduce((s, x) => s + Number(x.quantity), 0);
-      const valSum = items.reduce((s, x) => s + (Number(x.quantity) * Number(x.unit_price)), 0);
+      pendingTireEdits = {};
+      const selecting = deleteModeState.tires;
 
-      document.getElementById("selected-type-summary").textContent =
-        `إجمالي العدد: ${qtySum} إطار | إجمالي سعر النوع: ${valSum.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+      const sourceTires = Array.isArray(allTires) ? allTires : [];
+      const items = sourceTires.filter(t => t.tire_type_id === selectedTypeId);
+      const qtySum = items.reduce((s, x) => s + Number(x.quantity || 0), 0);
+      const valSum = items.reduce((s, x) => s + (Number(x.quantity || 0) * Number(x.unit_price || 0)), 0);
+
+      const summaryEl = document.getElementById("selected-type-summary");
+      summaryEl.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <span id="type-summary-text">إجمالي العدد: ${qtySum} إطار | إجمالي سعر النوع: ${valSum.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</span>
+          <div class="panel-actions">
+            <button id="save-inline-edits-btn" class="btn-navy" type="button" style="display:none;" onclick="saveInlineTireEdits()">حفظ التعديلات</button>
+            <button id="toggle-delete-tires-btn" class="btn-outline ${selecting ? "hidden" : ""}" type="button" onclick="toggleDeleteMode('tires')">حذف</button>
+            <button id="confirm-delete-tires-btn" class="btn-danger ${selecting ? "" : "hidden"}" type="button" onclick="confirmDeleteSelected('tires')">تأكيد الحذف</button>
+            <button id="cancel-delete-tires-btn" class="btn-outline ${selecting ? "" : "hidden"}" type="button" onclick="cancelDeleteMode('tires')">إلغاء</button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll(".tires-select-col").forEach(el => {
+        el.classList.toggle("hidden", !selecting);
+      });
 
       const tbody = document.getElementById("tires-table-body");
       tbody.innerHTML = items.map(item => {
-        const lineTotal = Number(item.quantity) * Number(item.unit_price);
+        const lineTotal = Number(item.quantity || 0) * Number(item.unit_price || 0);
         return `
-          <tr>
-            <td><strong>${item.tire_size}</strong></td>
-            <td>${item.quantity}</td>
-            <td>${Number(item.unit_price).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</td>
-            <td>${lineTotal.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</td>
+          <tr data-tire-id="${item.id}">
+            <td class="tires-select-col ${selecting ? "" : "hidden"}">
+              <input type="checkbox" class="delete-check" data-scope="tires" value="${item.id}" />
+            </td>
+            <td class="editable-cell" data-field="tire_size" data-value="${escapeAttr(item.tire_size)}" onclick="startInlineEdit(this, '${item.id}', 'tire_size', 'text')">
+              <strong>${item.tire_size}</strong>
+            </td>
+            <td class="editable-cell" data-field="quantity" data-value="${Number(item.quantity || 0)}" onclick="startInlineEdit(this, '${item.id}', 'quantity', 'number')">
+              ${Number(item.quantity || 0)}
+            </td>
+            <td class="editable-cell" data-field="unit_price" data-value="${Number(item.unit_price || 0)}" onclick="startInlineEdit(this, '${item.id}', 'unit_price', 'number')">
+              ${Number(item.unit_price || 0).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م
+            </td>
+            <td class="row-line-total">${lineTotal.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</td>
           </tr>
         `;
       }).join("");
+    }
+
+    function escapeAttr(val) {
+      return String(val ?? "").replace(/"/g, "&quot;");
+    }
+
+    function startInlineEdit(td, tireId, field, inputType) {
+      if (deleteModeState.tires) return;
+      if (td.querySelector("input")) return;
+
+      const currentVal = td.getAttribute("data-value") ?? "";
+      const input = document.createElement("input");
+      input.type = inputType;
+      input.value = currentVal;
+      if (inputType === "number") {
+        input.step = field === "unit_price" ? "0.01" : "1";
+        input.min = "0";
+      }
+      input.style.width = "100%";
+      input.style.padding = "6px 8px";
+      input.style.fontSize = "inherit";
+      input.style.boxSizing = "border-box";
+
+      td.innerHTML = "";
+      td.appendChild(input);
+      input.focus();
+      input.select();
+
+      const commitCell = () => {
+        let newVal = input.value;
+        if (field === "tire_size") {
+          newVal = newVal.trim();
+          if (!newVal) newVal = currentVal;
+        } else if (field === "quantity") {
+          newVal = parseInt(newVal, 10);
+          if (Number.isNaN(newVal) || newVal < 0) newVal = 0;
+        } else if (field === "unit_price") {
+          newVal = parseFloat(newVal);
+          if (Number.isNaN(newVal) || newVal < 0) newVal = 0;
+        }
+
+        td.setAttribute("data-value", newVal);
+
+        if (!pendingTireEdits[tireId]) {
+          pendingTireEdits[tireId] = {};
+        }
+        pendingTireEdits[tireId][field] = newVal;
+
+        const row = td.closest("tr");
+        const rowQty = Number(row.querySelector('[data-field="quantity"]').getAttribute("data-value") || 0);
+        const rowPrice = Number(row.querySelector('[data-field="unit_price"]').getAttribute("data-value") || 0);
+        const rowSize = row.querySelector('[data-field="tire_size"]').getAttribute("data-value") || "";
+
+        row.querySelector('[data-field="tire_size"]').innerHTML = `<strong>${rowSize}</strong>`;
+        row.querySelector('[data-field="quantity"]').textContent = rowQty;
+        row.querySelector('[data-field="unit_price"]').textContent = `${rowPrice.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+        row.querySelector(".row-line-total").textContent = `${(rowQty * rowPrice).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+
+        updateSummaryAndSaveBtn();
+      };
+
+      input.addEventListener("blur", commitCell);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          input.blur();
+        } else if (e.key === "Escape") {
+          td.setAttribute("data-value", currentVal);
+          const row = td.closest("tr");
+          const rowQty = Number(row.querySelector('[data-field="quantity"]').getAttribute("data-value") || 0);
+          const rowPrice = Number(row.querySelector('[data-field="unit_price"]').getAttribute("data-value") || 0);
+          const rowSize = row.querySelector('[data-field="tire_size"]').getAttribute("data-value") || "";
+          row.querySelector('[data-field="tire_size"]').innerHTML = `<strong>${rowSize}</strong>`;
+          row.querySelector('[data-field="quantity"]').textContent = rowQty;
+          row.querySelector('[data-field="unit_price"]').textContent = `${rowPrice.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+          row.querySelector(".row-line-total").textContent = `${(rowQty * rowPrice).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+        }
+      });
+    }
+
+    function updateSummaryAndSaveBtn() {
+      const rows = document.querySelectorAll("#tires-table-body tr");
+      let qtySum = 0;
+      let valSum = 0;
+
+      rows.forEach(row => {
+        const q = Number(row.querySelector('[data-field="quantity"]')?.getAttribute("data-value") || 0);
+        const p = Number(row.querySelector('[data-field="unit_price"]')?.getAttribute("data-value") || 0);
+        qtySum += q;
+        valSum += q * p;
+      });
+
+      const summaryText = document.getElementById("type-summary-text");
+      if (summaryText) {
+        summaryText.textContent = `إجمالي العدد: ${qtySum} إطار | إجمالي سعر النوع: ${valSum.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+      }
+
+      const hasChanges = Object.keys(pendingTireEdits).length > 0;
+      const saveBtn = document.getElementById("save-inline-edits-btn");
+      if (saveBtn) {
+        saveBtn.style.display = hasChanges ? "inline-block" : "none";
+      }
+    }
+
+    async function saveInlineTireEdits() {
+      const entries = Object.entries(pendingTireEdits);
+      if (!entries.length) return;
+
+      const saveBtn = document.getElementById("save-inline-edits-btn");
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "جاري الحفظ...";
+      }
+
+      for (const [tireId, changes] of entries) {
+        await sb.from("tires").update(changes).eq("id", tireId);
+      }
+
+      pendingTireEdits = {};
+      await loadAllData();
+      renderSelectedTypeDetails();
     }
 
     async function saveTireItem() {
@@ -618,6 +1006,12 @@ async function signUp() {
       await loadAllData();
     }
 
+    function cancelAddCustomerForm() {
+      document.getElementById("customer-name-input").value = "";
+      document.getElementById("customer-phone-input").value = "";
+      document.getElementById("add-customer-form").style.display = "none";
+    }
+
     async function saveCustomer() {
       const name = document.getElementById("customer-name-input").value.trim();
       const phone = document.getElementById("customer-phone-input").value.trim() || null;
@@ -633,19 +1027,42 @@ async function signUp() {
     function renderCustomers(customers) {
       const list = document.getElementById("customers-list");
       list.innerHTML = "";
+      const selecting = deleteModeState.customers;
+
       customers.forEach(c => {
         const bal = Number(c.net_balance);
         const balLabel = bal > 0
           ? `عليه للتاجر: ${bal.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
           : bal < 0
-          ? `له عند التاجر: ${Math.abs(bal).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
-          : "الحساب خالص (0.00 ج.م)";
+            ? `له عند التاجر: ${Math.abs(bal).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
+            : "الحساب خالص (0.00 ج.م)";
+
+        const wrap = document.createElement("div");
+        wrap.className = "card-selectable-wrap";
+
+        if (selecting) {
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = c.id;
+          cb.className = "delete-check card-delete-check";
+          cb.setAttribute("data-scope", "customers");
+          cb.onclick = (e) => e.stopPropagation();
+          wrap.appendChild(cb);
+        }
 
         const card = document.createElement("button");
         card.className = "type-big-btn";
-        card.onclick = () => openCustomerProfile(c);
+        card.onclick = () => {
+          if (selecting) {
+            const cb = wrap.querySelector(".delete-check");
+            if (cb) cb.checked = !cb.checked;
+            return;
+          }
+          openCustomerProfile(c);
+        };
         card.innerHTML = `<h3>${c.name}</h3><div class="meta">${balLabel}</div>`;
-        list.appendChild(card);
+        wrap.appendChild(card);
+        list.appendChild(wrap);
       });
     }
 
@@ -657,8 +1074,8 @@ async function signUp() {
       const balText = bal > 0
         ? `إجمالي المبلغ المستحق عليه للتاجر: ${bal.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
         : bal < 0
-        ? `إجمالي المبلغ المستحق له عند التاجر: ${Math.abs(bal).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
-        : "الرصيد: 0.00 ج.م (خالص)";
+          ? `إجمالي المبلغ المستحق له عند التاجر: ${Math.abs(bal).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
+          : "الرصيد: 0.00 ج.م (خالص)";
       document.getElementById("profile-customer-balance").textContent = balText;
 
       const { data: txs } = await sb
@@ -672,18 +1089,19 @@ async function signUp() {
         const dt = new Date(tx.created_at).toLocaleString("ar-EG");
         const amt = tx.transaction_type === "sale" ? Number(tx.total_amount) : Number(tx.paid_amount);
         return `
-          <div class="tx-card">
-            <div>
-              <div class="tx-main">${tx.item_description}</div>
-              <div class="tx-sub">${dt}</div>
-            </div>
-            <div class="tx-amount">${amt.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
+        <div class="tx-card">
+          <div>
+            <div class="tx-main">${tx.item_description}</div>
+            <div class="tx-sub">${dt}</div>
           </div>
-        `;
+          <div class="tx-amount">${amt.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
+        </div>
+      `;
       }).join("") || "<p>لا توجد معاملات مسجلة لهذا العميل بعد.</p>";
     }
 
     function populateSelects(customers, tires) {
+      allTires = Array.isArray(tires) ? tires : [];
       const cSel = document.getElementById("tx-customer-select");
       cSel.innerHTML = '<option value="">اختر العميل</option>' +
         customers.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
@@ -735,20 +1153,24 @@ async function signUp() {
       const todayStr = new Date().toISOString().slice(0, 10);
       const todayTxs = txs.filter(t => (t.created_at || "").slice(0, 10) === todayStr);
       const custMap = Object.fromEntries(customers.map(c => [c.id, c.name]));
+      const selecting = deleteModeState.tx;
 
       const container = document.getElementById("today-tx-list");
       container.innerHTML = todayTxs.map(tx => {
         const dt = new Date(tx.created_at).toLocaleString("ar-EG");
         const amt = tx.transaction_type === "sale" ? Number(tx.total_amount) : Number(tx.paid_amount);
         return `
-          <div class="tx-card">
+        <div class="tx-card">
+          <div class="tx-left">
+            ${selecting ? `<input type="checkbox" class="delete-check" data-scope="tx" value="${tx.id}" />` : ""}
             <div>
               <div class="tx-main">${custMap[tx.customer_id] || "عميل"} — ${tx.item_description}</div>
               <div class="tx-sub">${dt}</div>
             </div>
-            <div class="tx-amount">${amt.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
           </div>
-        `;
+          <div class="tx-amount">${amt.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
+        </div>
+      `;
       }).join("") || "<p>لا توجد معاملات مسجلة اليوم بعد.</p>";
     }
 
@@ -761,4 +1183,5 @@ async function signUp() {
     })();
   </script>
 </body>
+
 </html>
