@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة تاجر الإطارات - مديح شمسيه</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-light: #f3f4f6;
+      --surface-white: #ffffff;
+      --surface-gray: #e5e7eb;
+      --text-dark: #111827;
+      --text-muted: #4b5563;
+      --navy: #0f294a;
+      --navy-hover: #173a66;
+      --border: #d1d5db;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .auth-box {
+      max-width: 420px;
+      margin: 60px auto;
+      background: var(--surface-white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+
+    .auth-box h2 { color: var(--navy); margin-bottom: 8px; }
+    .auth-box p { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
+
+    .seller-header {
+      background: var(--surface-white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .top-bar-actions {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .seller-name {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .total-inventory-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 6px;
+    }
+
+    .main-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--navy);
+      background: var(--surface-white);
+      color: var(--navy);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      color: var(--surface-white);
+    }
+
+    .panel {
+      background: var(--surface-white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: var(--surface-white);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-navy:hover { background: var(--navy-hover); }
+
+    .btn-outline {
+      background: var(--surface-white);
+      color: var(--text-dark);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .types-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .type-big-btn {
+      text-align: right;
+      background: var(--bg-light);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .type-big-btn:hover {
+      border-color: var(--navy);
+      background: var(--surface-white);
+    }
+
+    .type-big-btn h3 {
+      font-size: 19px;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .type-big-btn .meta {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-card {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tx-main { font-weight: 700; color: var(--text-dark); }
+    .tx-sub { font-size: 13px; color: var(--text-muted); }
+    .tx-amount { font-weight: 800; font-size: 16px; color: var(--navy); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: right;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--surface-gray);
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+
+    .form-box {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-white);
+      color: var(--text-dark);
+      font-size: 14px;
+    }
+
+    .badge-balance {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: var(--surface-gray);
+      color: var(--text-dark);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="auth-section" class="auth-box">
+      <h2>دخول التاجر</h2>
+      <p>سجّل دخولك أو أنشئ حساباً واكتب اسم التاجر للوصول إلى بضائعك وأرصدة العملاء.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input type="text" id="auth-seller-name" placeholder="اسم التاجر (مثال: مديح شمسيه)"  />
+        <input type="email" id="auth-email" placeholder="البريد الإلكتروني" />
+        <input type="password" id="auth-password" placeholder="كلمة المرور" />
+        <button class="btn-navy" onclick="signIn()">تسجيل الدخول</button>
+        <button class="btn-outline" onclick="signUp()">إنشاء حساب تاجر جديد</button>
+      </div>
+      <p id="auth-msg" style="margin-top:12px; color:#b91c1c;"></p>
+    </div>
+
+    <div id="app-section" class="hidden">
+      <div class="seller-header">
+        <div class="top-bar-actions">
+          <button class="btn-outline" onclick="editSellerName()">تعديل اسم التاجر</button>
+          <button class="btn-outline" onclick="signOut()">خروج</button>
+        </div>
+
+        <div class="seller-name" id="seller-name-display">مديح شمسيه</div>
+        <div class="total-inventory-value" id="total-inventory-display">إجمالي سعر البضاعة: 0.00 ج.م</div>
+
+        <div class="main-tabs">
+          <button class="tab-btn active" id="tab-transactions" onclick="switchTab('transactions')">المعاملات</button>
+          <button class="tab-btn" id="tab-goods" onclick="switchTab('goods')">البضائع</button>
+          <button class="tab-btn" id="tab-customers" onclick="switchTab('customers')">العملاء</button>
+        </div>
+      </div>
+
+      <div id="view-transactions" class="panel">
+        <div class="panel-header">
+          <div class="panel-title">معاملات اليوم</div>
+          <button class="btn-navy" onclick="toggleForm('tx-form')">+ إضافة معامله</button>
+        </div>
+
+        <div id="tx-form" class="form-box">
+          <div class="form-grid">
+            <select id="tx-customer-select"></select>
+            <select id="tx-type-select" onchange="onTxTypeChange()">
+              <option value="sale">بيع إطارات</option>
+              <option value="payment">سداد دفعة نقدية</option>
+            </select>
+            <select id="tx-tire-select"></select>
+            <input type="text" id="tx-desc" placeholder="نوع الإطار والمقاس (مثال: ميشلان 205/55 R16)" />
+            <input type="number" id="tx-qty" placeholder="العدد" min="1" value="1" />
+            <input type="number" id="tx-total" placeholder="إجمالي المبلغ" step="0.01" />
+            <input type="number" id="tx-paid" placeholder="المدفوع الآن" step="0.01" value="0" />
+          </div>
+          <button class="btn-navy" onclick="saveTransaction()">حفظ المعاملة</button>
+        </div>
+
+        <div id="today-tx-list" class="tx-list"></div>
+      </div>
+
+      <div id="view-goods" class="panel hidden">
+        <div class="panel-header">
+          <div class="panel-title" id="goods-heading">أنواع البضائع (الإطارات)</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-outline hidden" id="back-to-types-btn" onclick="backToTypes()">← رجوع للأنواع</button>
+            <button class="btn-navy" onclick="onAddTypeOrSizeClick()">+ إضافة نوع</button>
+          </div>
+        </div>
+
+        <div id="add-type-form" class="form-box">
+          <div class="form-grid">
+            <input type="text" id="new-type-name" placeholder="اكتب اسم النوع أو الماركة (مثلاً: ميشلان، بريدجستون، نقل)" />
+          </div>
+          <button class="btn-navy" onclick="saveTireType()">حفظ النوع</button>
+        </div>
+
+        <div id="add-tire-form" class="form-box">
+          <div class="form-grid">
+            <input type="text" id="tire-size-input" placeholder="المقاس (اكتبه يدوياً مثل: 205/55 R16)" />
+            <input type="number" id="tire-qty-input" placeholder="العدد المتاح" min="0" />
+            <input type="number" id="tire-price-input" placeholder="سعر الإطار الواحد" step="0.01" min="0" />
+          </div>
+          <button class="btn-navy" onclick="saveTireItem()">حفظ الإطار والمقاس</button>
+        </div>
+
+        <div id="tire-types-grid" class="types-grid"></div>
+
+        <div id="selected-type-details" class="hidden">
+          <p id="selected-type-summary" style="font-weight:700; margin-bottom:10px;"></p>
+          <table>
+            <thead>
+              <tr>
+                <th>المقاس</th>
+                <th>العدد</th>
+                <th>سعر الإطار</th>
+                <th>إجمالي السعر</th>
+              </tr>
+            </thead>
+            <tbody id="tires-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="view-customers" class="panel hidden">
+        <div class="panel-header">
+          <div class="panel-title">العملاء</div>
+          <button class="btn-navy" onclick="toggleForm('add-customer-form')">+ إضافة عميل</button>
+        </div>
+
+        <div id="add-customer-form" class="form-box">
+          <div class="form-grid">
+            <input type="text" id="customer-name-input" placeholder="اسم العميل" />
+            <input type="text" id="customer-phone-input" placeholder="رقم الهاتف (اختياري)" />
+          </div>
+          <button class="btn-navy" onclick="saveCustomer()">حفظ العميل</button>
+        </div>
+
+        <div id="customers-list" class="types-grid" style="margin-bottom:20px;"></div>
+
+        <div id="customer-profile" class="hidden" style="border-top:2px solid var(--border); padding-top:18px;">
+          <h3 id="profile-customer-name" style="font-size:22px;"></h3>
+          <div id="profile-customer-balance" class="badge-balance"></div>
+          <h4 style="margin:16px 0 10px;">سجل التعاملات (مرتب بالتاريخ والوقت)</h4>
+          <div id="profile-tx-list" class="tx-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // استبدلي القيمتين التاليتين ببيانات مشروعك من Supabase
+    const SUPABASE_URL = "https://zfxbcvlhisrdiauwnpcm.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_JuX7fwQ1QNmOEL8IlAcheg_N0L86KZc";
+
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const DEFAULT_SELLER_NAME = "";
+    let currentUser = null;
+    let selectedTypeId = null;
+    let selectedTypeName = "";
+    let allTires = [];
+    let allCustomers = [];
+
+    function getEnteredSellerName() {
+      const val = document.getElementById("auth-seller-name")?.value.trim();
+      return val || DEFAULT_SELLER_NAME;
+    }
+
+    async function signIn() {
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const enteredName = document.getElementById("auth-seller-name")?.value.trim();
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showAuthMsg(error.message);
+      currentUser = data.user;
+
+      if (enteredName) {
+        await sb.from("seller_profiles").upsert({ id: currentUser.id, seller_name: enteredName });
+      }
+      initApp();
+    }
+async function signUp() {
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-password").value;
+  const sellerName = getEnteredSellerName().trim();
+
+  const { data, error } = await sb.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        seller_name: sellerName
+      }
+    }
+  });
+
+  if (error) return showAuthMsg(error.message);
+
+  if (data.user && sellerName) {
+    await sb
+      .from("seller_profiles")
+      .upsert({ id: data.user.id, seller_name: sellerName }, { onConflict: "id" });
+  }
+
+  showAuthMsg("تم إنشاء الحساب. إذا طُلب تأكيد البريد الإلكتروني ففعّله ثم سجّل الدخول.");
+}
+
+    async function signOut() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    function showAuthMsg(msg) {
+      document.getElementById("auth-msg").textContent = msg;
+    }
+
+    async function initApp() {
+      document.getElementById("auth-section").classList.add("hidden");
+      document.getElementById("app-section").classList.remove("hidden");
+      await loadSellerProfile();
+      await loadAllData();
+    }
+
+    async function loadSellerProfile() {
+      const { data } = await sb.from("seller_profiles").select("seller_name").eq("id", currentUser.id).single();
+      const finalName = data?.seller_name || getEnteredSellerName() || DEFAULT_SELLER_NAME;
+
+      if (!data?.seller_name) {
+        await sb.from("seller_profiles").upsert({ id: currentUser.id, seller_name: finalName });
+      }
+
+      document.getElementById("seller-name-display").textContent = finalName;
+      document.title = `نظام إدارة تاجر الإطارات - ${finalName}`;
+    }
+
+    async function editSellerName() {
+      const currentName = document.getElementById("seller-name-display").textContent;
+      const nextName = prompt("اكتب اسم التاجر:", currentName);
+      if (!nextName || !nextName.trim()) return;
+      await sb.from("seller_profiles").upsert({ id: currentUser.id, seller_name: nextName.trim() });
+      document.getElementById("seller-name-display").textContent = nextName.trim();
+      document.title = `نظام إدارة تاجر الإطارات - ${nextName.trim()}`;
+    }
+
+    function switchTab(tab) {
+      ["transactions", "goods", "customers"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+      });
+    }
+
+    function toggleForm(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+
+    async function loadAllData() {
+      const [{ data: tires }, { data: types }, { data: customers }, { data: txs }] = await Promise.all([
+        sb.from("tires").select("*").order("created_at", { ascending: false }),
+        sb.from("tire_types").select("*").order("created_at", { ascending: false }),
+        sb.from("customers").select("*").order("name", { ascending: true }),
+        sb.from("transactions").select("*").order("created_at", { ascending: false })
+      ]);
+
+      allTires = tires || [];
+      allCustomers = customers || [];
+
+      const totalInventory = allTires.reduce((sum, t) => sum + (Number(t.quantity) * Number(t.unit_price)), 0);
+      document.getElementById("total-inventory-display").textContent =
+        `إجمالي سعر البضاعة: ${totalInventory.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+
+      renderTireTypes(types || [], allTires);
+      if (selectedTypeId) renderSelectedTypeDetails();
+      renderCustomers(allCustomers);
+      populateSelects(allCustomers, allTires);
+      renderTodayTransactions(txs || [], allCustomers);
+    }
+
+    function onAddTypeOrSizeClick() {
+      if (!selectedTypeId) {
+        toggleForm("add-type-form");
+      } else {
+        toggleForm("add-tire-form");
+      }
+    }
+
+    async function saveTireType() {
+      const name = document.getElementById("new-type-name").value.trim();
+      if (!name) return;
+      await sb.from("tire_types").insert({ seller_id: currentUser.id, type_name: name });
+      document.getElementById("new-type-name").value = "";
+      document.getElementById("add-type-form").style.display = "none";
+      await loadAllData();
+    }
+
+    function renderTireTypes(types, tires) {
+      const grid = document.getElementById("tire-types-grid");
+      grid.innerHTML = "";
+      types.forEach(type => {
+        const items = tires.filter(t => t.tire_type_id === type.id);
+        const qtySum = items.reduce((s, x) => s + Number(x.quantity), 0);
+        const valSum = items.reduce((s, x) => s + (Number(x.quantity) * Number(x.unit_price)), 0);
+
+        const btn = document.createElement("button");
+        btn.className = "type-big-btn";
+        btn.onclick = () => openTypePage(type.id, type.type_name);
+        btn.innerHTML = `
+          <h3>${type.type_name}</h3>
+          <div class="meta">العدد: ${qtySum} إطار</div>
+          <div class="meta">إجمالي السعر: ${valSum.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function openTypePage(typeId, typeName) {
+      selectedTypeId = typeId;
+      selectedTypeName = typeName;
+      document.getElementById("goods-heading").textContent = `نوع: ${typeName}`;
+      document.getElementById("tire-types-grid").classList.add("hidden");
+      document.getElementById("add-type-form").style.display = "none";
+      document.getElementById("back-to-types-btn").classList.remove("hidden");
+      document.getElementById("selected-type-details").classList.remove("hidden");
+      renderSelectedTypeDetails();
+    }
+
+    function backToTypes() {
+      selectedTypeId = null;
+      selectedTypeName = "";
+      document.getElementById("goods-heading").textContent = "أنواع البضائع (الإطارات)";
+      document.getElementById("tire-types-grid").classList.remove("hidden");
+      document.getElementById("back-to-types-btn").classList.add("hidden");
+      document.getElementById("selected-type-details").classList.add("hidden");
+      document.getElementById("add-tire-form").style.display = "none";
+    }
+
+    function renderSelectedTypeDetails() {
+      const items = allTires.filter(t => t.tire_type_id === selectedTypeId);
+      const qtySum = items.reduce((s, x) => s + Number(x.quantity), 0);
+      const valSum = items.reduce((s, x) => s + (Number(x.quantity) * Number(x.unit_price)), 0);
+
+      document.getElementById("selected-type-summary").textContent =
+        `إجمالي العدد: ${qtySum} إطار | إجمالي سعر النوع: ${valSum.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+
+      const tbody = document.getElementById("tires-table-body");
+      tbody.innerHTML = items.map(item => {
+        const lineTotal = Number(item.quantity) * Number(item.unit_price);
+        return `
+          <tr>
+            <td><strong>${item.tire_size}</strong></td>
+            <td>${item.quantity}</td>
+            <td>${Number(item.unit_price).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</td>
+            <td>${lineTotal.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function saveTireItem() {
+      const tireSize = document.getElementById("tire-size-input").value.trim();
+      const quantity = parseInt(document.getElementById("tire-qty-input").value, 10) || 0;
+      const unitPrice = parseFloat(document.getElementById("tire-price-input").value) || 0;
+      if (!selectedTypeId || !tireSize) return;
+
+      await sb.from("tires").insert({
+        seller_id: currentUser.id,
+        tire_type_id: selectedTypeId,
+        tire_size: tireSize,
+        quantity,
+        unit_price: unitPrice
+      });
+
+      document.getElementById("tire-size-input").value = "";
+      document.getElementById("tire-qty-input").value = "";
+      document.getElementById("tire-price-input").value = "";
+      document.getElementById("add-tire-form").style.display = "none";
+      await loadAllData();
+    }
+
+    async function saveCustomer() {
+      const name = document.getElementById("customer-name-input").value.trim();
+      const phone = document.getElementById("customer-phone-input").value.trim() || null;
+      if (!name) return;
+
+      await sb.from("customers").insert({ seller_id: currentUser.id, name, phone, net_balance: 0 });
+      document.getElementById("customer-name-input").value = "";
+      document.getElementById("customer-phone-input").value = "";
+      document.getElementById("add-customer-form").style.display = "none";
+      await loadAllData();
+    }
+
+    function renderCustomers(customers) {
+      const list = document.getElementById("customers-list");
+      list.innerHTML = "";
+      customers.forEach(c => {
+        const bal = Number(c.net_balance);
+        const balLabel = bal > 0
+          ? `عليه للتاجر: ${bal.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
+          : bal < 0
+          ? `له عند التاجر: ${Math.abs(bal).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
+          : "الحساب خالص (0.00 ج.م)";
+
+        const card = document.createElement("button");
+        card.className = "type-big-btn";
+        card.onclick = () => openCustomerProfile(c);
+        card.innerHTML = `<h3>${c.name}</h3><div class="meta">${balLabel}</div>`;
+        list.appendChild(card);
+      });
+    }
+
+    async function openCustomerProfile(customer) {
+      document.getElementById("customer-profile").classList.remove("hidden");
+      document.getElementById("profile-customer-name").textContent = customer.name;
+
+      const bal = Number(customer.net_balance);
+      const balText = bal > 0
+        ? `إجمالي المبلغ المستحق عليه للتاجر: ${bal.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
+        : bal < 0
+        ? `إجمالي المبلغ المستحق له عند التاجر: ${Math.abs(bal).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
+        : "الرصيد: 0.00 ج.م (خالص)";
+      document.getElementById("profile-customer-balance").textContent = balText;
+
+      const { data: txs } = await sb
+        .from("transactions")
+        .select("*")
+        .eq("customer_id", customer.id)
+        .order("created_at", { ascending: false });
+
+      const container = document.getElementById("profile-tx-list");
+      container.innerHTML = (txs || []).map(tx => {
+        const dt = new Date(tx.created_at).toLocaleString("ar-EG");
+        const amt = tx.transaction_type === "sale" ? Number(tx.total_amount) : Number(tx.paid_amount);
+        return `
+          <div class="tx-card">
+            <div>
+              <div class="tx-main">${tx.item_description}</div>
+              <div class="tx-sub">${dt}</div>
+            </div>
+            <div class="tx-amount">${amt.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
+          </div>
+        `;
+      }).join("") || "<p>لا توجد معاملات مسجلة لهذا العميل بعد.</p>";
+    }
+
+    function populateSelects(customers, tires) {
+      const cSel = document.getElementById("tx-customer-select");
+      cSel.innerHTML = '<option value="">اختر العميل</option>' +
+        customers.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+
+      const tSel = document.getElementById("tx-tire-select");
+      tSel.innerHTML = '<option value="">اختياري: ربط بإطار من المخزون</option>' +
+        tires.map(t => `<option value="${t.id}" data-label="${t.tire_size}">${t.tire_size} (متاح: ${t.quantity})</option>`).join("");
+    }
+
+    function onTxTypeChange() {
+      const type = document.getElementById("tx-type-select").value;
+      document.getElementById("tx-tire-select").classList.toggle("hidden", type === "payment");
+      document.getElementById("tx-qty").classList.toggle("hidden", type === "payment");
+    }
+
+    async function saveTransaction() {
+      const customerId = document.getElementById("tx-customer-select").value;
+      const txType = document.getElementById("tx-type-select").value;
+      const tireId = document.getElementById("tx-tire-select").value || null;
+      const descInput = document.getElementById("tx-desc").value.trim();
+      const qty = parseInt(document.getElementById("tx-qty").value, 10) || 1;
+      const total = parseFloat(document.getElementById("tx-total").value) || 0;
+      const paid = parseFloat(document.getElementById("tx-paid").value) || 0;
+
+      if (!customerId) return alert("اختر العميل أولاً");
+
+      const selectedTireOption = document.querySelector(`#tx-tire-select option[value="${tireId}"]`);
+      const itemDesc = descInput || (txType === "payment" ? "سداد دفعة نقدية" : (selectedTireOption?.dataset.label || "إطارات"));
+
+      await sb.from("transactions").insert({
+        seller_id: currentUser.id,
+        customer_id: customerId,
+        tire_id: txType === "sale" ? tireId : null,
+        transaction_type: txType,
+        item_description: itemDesc,
+        quantity: qty,
+        total_amount: txType === "sale" ? total : 0,
+        paid_amount: txType === "payment" ? (paid || total) : paid
+      });
+
+      document.getElementById("tx-desc").value = "";
+      document.getElementById("tx-total").value = "";
+      document.getElementById("tx-paid").value = "0";
+      document.getElementById("tx-form").style.display = "none";
+      await loadAllData();
+    }
+
+    function renderTodayTransactions(txs, customers) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayTxs = txs.filter(t => (t.created_at || "").slice(0, 10) === todayStr);
+      const custMap = Object.fromEntries(customers.map(c => [c.id, c.name]));
+
+      const container = document.getElementById("today-tx-list");
+      container.innerHTML = todayTxs.map(tx => {
+        const dt = new Date(tx.created_at).toLocaleString("ar-EG");
+        const amt = tx.transaction_type === "sale" ? Number(tx.total_amount) : Number(tx.paid_amount);
+        return `
+          <div class="tx-card">
+            <div>
+              <div class="tx-main">${custMap[tx.customer_id] || "عميل"} — ${tx.item_description}</div>
+              <div class="tx-sub">${dt}</div>
+            </div>
+            <div class="tx-amount">${amt.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
+          </div>
+        `;
+      }).join("") || "<p>لا توجد معاملات مسجلة اليوم بعد.</p>";
+    }
+
+    (async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user;
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
