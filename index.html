@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام إدارة تاجر الإطارات </title>
+  <title>نظام إدارة تاجر الإطارات</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -358,7 +358,7 @@
       <h2>دخول التاجر</h2>
       <p>سجّل دخولك أو أنشئ حساباً واكتب اسم التاجر للوصول إلى بضائعك وأرصدة العملاء.</p>
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <input type="text" id="auth-seller-name" placeholder="اسم التاجر " />
+        <input type="text" id="auth-seller-name" placeholder="اسم التاجر" />
         <input type="email" id="auth-email" placeholder="البريد الإلكتروني" />
         <input type="password" id="auth-password" placeholder="كلمة المرور" />
         <button class="btn-navy" onclick="signIn()">تسجيل الدخول</button>
@@ -419,7 +419,7 @@
           <div class="panel-title" id="goods-heading">أنواع البضائع (الإطارات)</div>
           <div class="panel-actions">
             <button class="btn-outline hidden" id="back-to-types-btn" onclick="backToTypes()">← رجوع للأنواع</button>
-            <button class="btn-navy" onclick="onAddTypeOrSizeClick()">تعديل / اضافه نوع</button>
+            <button class="btn-navy" id="add-goods-action-btn" onclick="onAddTypeOrSizeClick()">تعديل / اضافه نوع</button>
             <button class="btn-outline" id="toggle-delete-types-btn" onclick="toggleDeleteMode('types')">حذف</button>
             <button class="btn-danger hidden" id="confirm-delete-types-btn" onclick="confirmDeleteSelected('types')">تأكيد الحذف</button>
             <button class="btn-outline hidden" id="cancel-delete-types-btn" onclick="cancelDeleteMode('types')">إلغاء</button>
@@ -442,6 +442,7 @@
             <input type="number" id="tire-price-input" placeholder="سعر الإطار الواحد" step="0.01" min="0" />
           </div>
           <button class="btn-navy" onclick="saveTireItem()">حفظ الإطار والمقاس</button>
+          <button class="btn-outline" type="button" onclick="cancelAddTireForm()">إلغاء</button>
         </div>
 
         <div id="tire-types-grid" class="types-grid"></div>
@@ -584,12 +585,12 @@
       const { data } = await sb.from("seller_profiles").select("seller_name").eq("id", currentUser.id).single();
       const finalName = data?.seller_name || getEnteredSellerName() || DEFAULT_SELLER_NAME;
 
-      if (!data?.seller_name) {
+      if (!data?.seller_name && finalName) {
         await sb.from("seller_profiles").upsert({ id: currentUser.id, seller_name: finalName });
       }
 
       document.getElementById("seller-name-display").textContent = finalName;
-      document.title = `نظام إدارة تاجر الإطارات - ${finalName}`;
+      document.title = finalName ? `نظام إدارة تاجر الإطارات - ${finalName}` : "نظام إدارة تاجر الإطارات";
     }
 
     async function editSellerName() {
@@ -627,10 +628,13 @@
       const active = deleteModeState[scope];
 
       if (scope === "types") {
-        document.getElementById("toggle-delete-types-btn")?.classList.toggle("hidden", active);
-        document.getElementById("confirm-delete-types-btn")?.classList.toggle("hidden", !active);
-        document.getElementById("cancel-delete-types-btn")?.classList.toggle("hidden", !active);
-        renderTireTypes(allTireTypes, allTires);
+        const insideType = Boolean(selectedTypeId);
+        document.getElementById("toggle-delete-types-btn")?.classList.toggle("hidden", insideType || active);
+        document.getElementById("confirm-delete-types-btn")?.classList.toggle("hidden", insideType || !active);
+        document.getElementById("cancel-delete-types-btn")?.classList.toggle("hidden", insideType || !active);
+        if (!insideType) {
+          renderTireTypes(allTireTypes, allTires);
+        }
       } else if (scope === "tires") {
         document.getElementById("toggle-delete-tires-btn")?.classList.toggle("hidden", active);
         document.getElementById("confirm-delete-tires-btn")?.classList.toggle("hidden", !active);
@@ -676,12 +680,15 @@
         await sb.from(tableName).delete().eq("id", id);
       }
 
-      if (scope === "types" && ids.includes(String(selectedTypeId))) {
+      const deletedCurrentType = scope === "types" && ids.includes(String(selectedTypeId));
+      deleteModeState[scope] = false;
+      await loadAllData();
+
+      if (deletedCurrentType) {
         backToTypes();
+        return;
       }
 
-      deleteModeState[scope] = true;
-      await loadAllData();
       syncDeleteUi(scope);
       if (scope === "tires" && selectedTypeId) {
         renderSelectedTypeDetails();
@@ -705,7 +712,9 @@
       document.getElementById("total-inventory-display").textContent =
         `إجمالي سعر البضاعة: ${totalInventory.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
 
-      renderTireTypes(allTireTypes, allTires);
+      if (!selectedTypeId) {
+        renderTireTypes(allTireTypes, allTires);
+      }
       if (selectedTypeId) renderSelectedTypeDetails();
       renderCustomers(allCustomers);
       populateSelects(allCustomers, allTires);
@@ -720,22 +729,18 @@
       }
     }
 
-    function openAddTypeForm() {
-      const form = document.getElementById("add-type-form");
-      if (!form) return;
-      form.style.display = "block";
-      const input = document.getElementById("new-type-name");
-      if (input) {
-        input.value = "";
-        input.focus();
-      }
-    }
-
     function cancelAddTypeForm() {
       const input = document.getElementById("new-type-name");
       if (input) input.value = "";
       const form = document.getElementById("add-type-form");
       if (form) form.style.display = "none";
+    }
+
+    function cancelAddTireForm() {
+      document.getElementById("tire-size-input").value = "";
+      document.getElementById("tire-qty-input").value = "";
+      document.getElementById("tire-price-input").value = "";
+      document.getElementById("add-tire-form").style.display = "none";
     }
 
     async function saveTireType() {
@@ -750,7 +755,7 @@
     function renderTireTypes(types, tires) {
       const grid = document.getElementById("tire-types-grid");
       grid.innerHTML = "";
-      const selecting = deleteModeState.types;
+      const selecting = !selectedTypeId && deleteModeState.types;
 
       types.forEach(type => {
         const items = tires.filter(t => t.tire_type_id === type.id);
@@ -794,8 +799,12 @@
       selectedTypeId = typeId;
       selectedTypeName = typeName;
       deleteModeState.types = false;
-      syncDeleteUi("types");
+      deleteModeState.tires = false;
       document.getElementById("goods-heading").textContent = `نوع: ${typeName}`;
+      document.getElementById("add-goods-action-btn").textContent = "+ إضافة مقاس / إطار";
+      document.getElementById("toggle-delete-types-btn")?.classList.add("hidden");
+      document.getElementById("confirm-delete-types-btn")?.classList.add("hidden");
+      document.getElementById("cancel-delete-types-btn")?.classList.add("hidden");
       document.getElementById("tire-types-grid").classList.add("hidden");
       document.getElementById("add-type-form").style.display = "none";
       document.getElementById("back-to-types-btn").classList.remove("hidden");
@@ -806,8 +815,13 @@
     function backToTypes() {
       selectedTypeId = null;
       selectedTypeName = "";
+      deleteModeState.types = false;
       deleteModeState.tires = false;
       document.getElementById("goods-heading").textContent = "أنواع البضائع (الإطارات)";
+      document.getElementById("add-goods-action-btn").textContent = "تعديل / اضافه نوع";
+      document.getElementById("toggle-delete-types-btn")?.classList.remove("hidden");
+      document.getElementById("confirm-delete-types-btn")?.classList.add("hidden");
+      document.getElementById("cancel-delete-types-btn")?.classList.add("hidden");
       document.getElementById("tire-types-grid").classList.remove("hidden");
       document.getElementById("back-to-types-btn").classList.add("hidden");
       document.getElementById("selected-type-details").classList.add("hidden");
@@ -999,10 +1013,7 @@
         unit_price: unitPrice
       });
 
-      document.getElementById("tire-size-input").value = "";
-      document.getElementById("tire-qty-input").value = "";
-      document.getElementById("tire-price-input").value = "";
-      document.getElementById("add-tire-form").style.display = "none";
+      cancelAddTireForm();
       await loadAllData();
     }
 
@@ -1018,9 +1029,7 @@
       if (!name) return;
 
       await sb.from("customers").insert({ seller_id: currentUser.id, name, phone, net_balance: 0 });
-      document.getElementById("customer-name-input").value = "";
-      document.getElementById("customer-phone-input").value = "";
-      document.getElementById("add-customer-form").style.display = "none";
+      cancelAddCustomerForm();
       await loadAllData();
     }
 
