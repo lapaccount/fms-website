@@ -4,18 +4,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام إدارة تاجر الإطارات</title>
+  <title>نظام إدارة لتاجر إطارات</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-light: #f3f4f6;
+      --bg-light: #eef2f6;
+      --bg-grad-start: #e2e8f0;
+      --bg-grad-mid: #eef2f6;
+      --bg-grad-end: #dce5f2;
       --surface-white: #ffffff;
-      --surface-gray: #e5e7eb;
-      --text-dark: #111827;
-      --text-muted: #4b5563;
+      --surface-gray: #e2e8f0;
+      --surface-slate: #334155;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
       --navy: #0f294a;
       --navy-hover: #173a66;
-      --border: #d1d5db;
+      --blue-accent: #1d4ed8;
+      --border: #cbd5e1;
       --danger: #b91c1c;
     }
 
@@ -27,29 +32,35 @@
     }
 
     body {
-      background-color: var(--bg-light);
+      background: linear-gradient(155deg, var(--bg-grad-start) 0%, var(--bg-grad-mid) 48%, var(--bg-grad-end) 100%);
+      min-height: 100vh;
       color: var(--text-dark);
       line-height: 1.6;
-      padding: 20px;
+      padding: 16px;
+      -webkit-tap-highlight-color: rgba(15, 41, 74, 0.12);
     }
 
     .container {
+      width: 100%;
       max-width: 1120px;
       margin: 0 auto;
     }
 
     .auth-box {
-      max-width: 420px;
-      margin: 60px auto;
-      background: var(--surface-white);
+      max-width: 440px;
+      width: 100%;
+      margin: 36px auto;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 28px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(15, 41, 74, 0.08);
     }
 
     .auth-box h2 {
       color: var(--navy);
       margin-bottom: 8px;
+      font-size: 22px;
     }
 
     .auth-box p {
@@ -59,69 +70,92 @@
     }
 
     .seller-header {
-      background: var(--surface-white);
+      background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 65%, #e2e8f0 100%);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 28px 20px;
+      padding: 22px 20px;
       text-align: center;
-      margin-bottom: 20px;
-      position: relative;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(15, 41, 74, 0.06);
     }
 
     .top-bar-actions {
-      position: absolute;
-      top: 16px;
-      left: 16px;
       display: flex;
       gap: 8px;
       align-items: center;
+      justify-content: center;
       flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .trash-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--navy);
+      background: linear-gradient(180deg, #173a66 0%, var(--navy) 100%);
+      color: var(--surface-white);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .trash-icon-btn:hover {
+      background: linear-gradient(180deg, #1e40af 0%, #173a66 100%);
     }
 
     .seller-name {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
       color: var(--text-dark);
+      word-break: break-word;
     }
 
     .total-inventory-value {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
       color: var(--navy);
-      margin-top: 6px;
     }
 
     .main-tabs {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      margin-top: 22px;
+      gap: 10px;
+      margin-top: 10px;
       flex-wrap: wrap;
     }
 
     .tab-btn {
-      padding: 12px 28px;
-      font-size: 16px;
+      padding: 11px 24px;
+      font-size: 15px;
       font-weight: 700;
       border-radius: 8px;
       border: 1px solid var(--navy);
-      background: var(--surface-white);
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
       color: var(--navy);
       cursor: pointer;
       transition: 0.15s;
+      min-height: 44px;
     }
 
     .tab-btn.active {
-      background: var(--navy);
+      background: linear-gradient(180deg, #173a66 0%, var(--navy) 100%);
       color: var(--surface-white);
     }
 
     .panel {
-      background: var(--surface-white);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 22px;
-      margin-bottom: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(15, 41, 74, 0.05);
     }
 
     .panel-header {
@@ -147,33 +181,41 @@
     }
 
     .btn-navy {
-      background: var(--navy);
+      background: linear-gradient(180deg, #173a66 0%, var(--navy) 100%);
       color: var(--surface-white);
       border: none;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 8px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      min-height: 42px;
+      white-space: nowrap;
     }
 
     .btn-navy:hover {
-      background: var(--navy-hover);
+      background: linear-gradient(180deg, #1e40af 0%, #173a66 100%);
     }
 
     .btn-outline {
-      background: var(--surface-white);
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
       color: var(--text-dark);
       border: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 9px 14px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      min-height: 42px;
+      white-space: nowrap;
+    }
+
+    .btn-outline:hover {
+      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
     }
 
     .btn-danger {
-      background: var(--danger);
+      background: linear-gradient(180deg, #dc2626 0%, var(--danger) 100%);
       color: var(--surface-white);
       border: none;
       padding: 9px 15px;
@@ -181,11 +223,13 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      min-height: 42px;
+      white-space: nowrap;
     }
 
     .types-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
       gap: 14px;
     }
 
@@ -200,8 +244,8 @@
     }
 
     .delete-check {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       cursor: pointer;
       accent-color: var(--danger);
       flex-shrink: 0;
@@ -216,23 +260,25 @@
 
     .type-big-btn {
       text-align: right;
-      background: var(--bg-light);
+      background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
       border: 2px solid var(--border);
       border-radius: 10px;
-      padding: 18px;
+      padding: 16px 18px;
       cursor: pointer;
       transition: 0.15s;
+      min-height: 92px;
     }
 
     .type-big-btn:hover {
       border-color: var(--navy);
-      background: var(--surface-white);
+      background: linear-gradient(145deg, #ffffff 0%, #dbeafe 100%);
     }
 
     .type-big-btn h3 {
-      font-size: 19px;
+      font-size: 18px;
       color: var(--text-dark);
       margin-bottom: 6px;
+      word-break: break-word;
     }
 
     .type-big-btn .meta {
@@ -247,7 +293,7 @@
     }
 
     .tx-card {
-      background: var(--bg-light);
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 14px 16px;
@@ -262,11 +308,14 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex: 1 1 220px;
+      min-width: 0;
     }
 
     .tx-main {
       font-weight: 700;
       color: var(--text-dark);
+      word-break: break-word;
     }
 
     .tx-sub {
@@ -278,12 +327,114 @@
       font-weight: 800;
       font-size: 16px;
       color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .trash-item-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .trash-item-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .trash-rank-badge {
+      background: linear-gradient(180deg, #334155 0%, var(--navy) 100%);
+      color: var(--surface-white);
+      font-weight: 800;
+      font-size: 13px;
+      min-width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .trash-more-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+      line-height: 1;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .trash-more-btn:hover {
+      background: linear-gradient(180deg, #173a66 0%, var(--navy) 100%);
+      color: var(--surface-white);
+    }
+
+    .trash-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .trash-modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: 12px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.25);
+    }
+
+    .trash-modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+    }
+
+    .trash-modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 8px;
     }
 
     table {
       width: 100%;
+      min-width: 520px;
       border-collapse: collapse;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     th,
@@ -292,12 +443,14 @@
       padding: 10px 12px;
       text-align: right;
       font-size: 14px;
+      vertical-align: middle;
     }
 
     th {
-      background: var(--surface-gray);
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
       color: var(--text-dark);
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .editable-cell {
@@ -305,16 +458,23 @@
     }
 
     .editable-cell:hover {
-      background-color: #f3f6fa;
+      background-color: #dbeafe;
     }
 
     .form-box {
-      background: var(--bg-light);
+      background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
       margin-bottom: 18px;
       display: none;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .form-grid {
@@ -333,6 +493,7 @@
       background: var(--surface-white);
       color: var(--text-dark);
       font-size: 14px;
+      min-height: 42px;
     }
 
     .badge-balance {
@@ -340,7 +501,7 @@
       margin-top: 8px;
       padding: 6px 14px;
       border-radius: 20px;
-      background: var(--surface-gray);
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
       color: var(--text-dark);
       font-weight: 700;
       font-size: 15px;
@@ -348,6 +509,110 @@
 
     .hidden {
       display: none !important;
+    }
+
+    /* التابلت واللابتوب */
+    @media (min-width: 641px) {
+      body {
+        padding: 20px;
+      }
+
+      .seller-header {
+        position: relative;
+        padding: 28px 20px;
+      }
+
+      .top-bar-actions {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        width: auto;
+        justify-content: flex-start;
+      }
+    }
+
+    /* الموبايل */
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+      }
+
+      .auth-box {
+        margin: 16px auto;
+        padding: 18px;
+      }
+
+      .panel {
+        padding: 14px;
+        border-radius: 10px;
+      }
+
+      .seller-name {
+        font-size: 21px;
+      }
+
+      .total-inventory-value {
+        font-size: 15px;
+      }
+
+      .main-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        width: 100%;
+      }
+
+      .tab-btn {
+        padding: 10px 8px;
+        font-size: 14px;
+        width: 100%;
+      }
+
+      .panel-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .panel-actions {
+        width: 100%;
+      }
+
+      .panel-actions .btn-navy,
+      .panel-actions .btn-outline,
+      .panel-actions .btn-danger {
+        flex: 1 1 auto;
+        text-align: center;
+      }
+
+      .types-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .form-actions .btn-navy,
+      .form-actions .btn-outline {
+        flex: 1 1 120px;
+      }
+
+      .tx-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .tx-amount {
+        align-self: flex-end;
+      }
+
+      th,
+      td {
+        padding: 9px 10px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
@@ -372,12 +637,21 @@
         <div class="top-bar-actions">
           <button class="btn-outline" onclick="editSellerName()">تعديل اسم التاجر</button>
           <button class="btn-outline" onclick="signOut()">خروج</button>
+          <button class="trash-icon-btn" type="button" title="سلة المحذوفات" aria-label="سلة المحذوفات" onclick="openTrashPage()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
         </div>
 
         <div class="seller-name" id="seller-name-display"></div>
         <div class="total-inventory-value" id="total-inventory-display">إجمالي سعر البضاعة: 0.00 ج.م</div>
 
-        <div class="main-tabs">
+        <div class="main-tabs" id="main-tabs-bar">
           <button class="tab-btn active" id="tab-transactions" onclick="switchTab('transactions')">المعاملات</button>
           <button class="tab-btn" id="tab-goods" onclick="switchTab('goods')">البضائع</button>
           <button class="tab-btn" id="tab-customers" onclick="switchTab('customers')">العملاء</button>
@@ -408,7 +682,10 @@
             <input type="number" id="tx-total" placeholder="إجمالي المبلغ" step="0.01" />
             <input type="number" id="tx-paid" placeholder="المدفوع الآن" step="0.01" value="0" />
           </div>
-          <button class="btn-navy" onclick="saveTransaction()">حفظ المعاملة</button>
+          <div class="form-actions">
+            <button class="btn-navy" onclick="saveTransaction()">حفظ المعاملة</button>
+            <button class="btn-outline" type="button" onclick="cancelTxForm()">إلغاء</button>
+          </div>
         </div>
 
         <div id="today-tx-list" class="tx-list"></div>
@@ -431,8 +708,10 @@
             <input type="text" id="new-type-name"
               placeholder="اكتب اسم النوع أو الماركة (مثلاً: ميشلان، بريدجستون، نقل)" />
           </div>
-          <button class="btn-navy" onclick="saveTireType()">حفظ النوع</button>
-          <button class="btn-outline" type="button" onclick="cancelAddTypeForm()">إلغاء</button>
+          <div class="form-actions">
+            <button class="btn-navy" onclick="saveTireType()">حفظ النوع</button>
+            <button class="btn-outline" type="button" onclick="cancelAddTypeForm()">إلغاء</button>
+          </div>
         </div>
 
         <div id="add-tire-form" class="form-box">
@@ -441,26 +720,30 @@
             <input type="number" id="tire-qty-input" placeholder="العدد المتاح" min="0" />
             <input type="number" id="tire-price-input" placeholder="سعر الإطار الواحد" step="0.01" min="0" />
           </div>
-          <button class="btn-navy" onclick="saveTireItem()">حفظ الإطار والمقاس</button>
-          <button class="btn-outline" type="button" onclick="cancelAddTireForm()">إلغاء</button>
+          <div class="form-actions">
+            <button class="btn-navy" onclick="saveTireItem()">حفظ الإطار والمقاس</button>
+            <button class="btn-outline" type="button" onclick="cancelAddTireForm()">إلغاء</button>
+          </div>
         </div>
 
         <div id="tire-types-grid" class="types-grid"></div>
 
         <div id="selected-type-details" class="hidden">
-          <p id="selected-type-summary" style="font-weight:700; margin-bottom:10px;"></p>
-          <table>
-            <thead>
-              <tr>
-                <th class="tires-select-col hidden" style="width:44px;">تحديد</th>
-                <th>المقاس</th>
-                <th>العدد</th>
-                <th>سعر الإطار</th>
-                <th>إجمالي السعر</th>
-              </tr>
-            </thead>
-            <tbody id="tires-table-body"></tbody>
-          </table>
+          <div id="selected-type-summary" style="font-weight:700; margin-bottom:10px;"></div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th class="tires-select-col hidden" style="width:44px;">تحديد</th>
+                  <th>المقاس</th>
+                  <th>العدد</th>
+                  <th>سعر الإطار</th>
+                  <th>إجمالي السعر</th>
+                </tr>
+              </thead>
+              <tbody id="tires-table-body"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -480,8 +763,10 @@
             <input type="text" id="customer-name-input" placeholder="اسم العميل" />
             <input type="text" id="customer-phone-input" placeholder="رقم الهاتف (اختياري)" />
           </div>
-          <button class="btn-navy" onclick="saveCustomer()">حفظ العميل</button>
-          <button class="btn-outline" type="button" onclick="cancelAddCustomerForm()">إلغاء</button>
+          <div class="form-actions">
+            <button class="btn-navy" onclick="saveCustomer()">حفظ العميل</button>
+            <button class="btn-outline" type="button" onclick="cancelAddCustomerForm()">إلغاء</button>
+          </div>
         </div>
 
         <div id="customers-list" class="types-grid" style="margin-bottom:20px;"></div>
@@ -492,6 +777,31 @@
           <h4 style="margin:16px 0 10px;">سجل التعاملات (مرتب بالتاريخ والوقت)</h4>
           <div id="profile-tx-list" class="tx-list"></div>
         </div>
+      </div>
+
+      <div id="view-trash" class="panel hidden">
+        <div class="panel-header">
+          <div class="panel-title">سلة المحذوفات</div>
+          <div class="panel-actions">
+            <button class="btn-outline" type="button" onclick="closeTrashPage()">← رجوع للنظام</button>
+          </div>
+        </div>
+        <div id="trash-items-list" class="tx-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="trash-action-modal" class="trash-modal-backdrop hidden">
+    <div class="trash-modal-box">
+      <div id="trash-modal-text" class="trash-modal-title"></div>
+      <div id="trash-modal-step-choice" class="trash-modal-actions">
+        <button class="btn-navy" type="button" onclick="selectTrashActionStep('restore')">استعادة</button>
+        <button class="btn-danger" type="button" onclick="selectTrashActionStep('delete')">حذف</button>
+        <button class="btn-outline" type="button" onclick="closeTrashModal()">إلغاء</button>
+      </div>
+      <div id="trash-modal-step-confirm" class="trash-modal-actions hidden">
+        <button id="trash-confirm-execute-btn" class="btn-navy" type="button" onclick="executeTrashAction()">تأكيد</button>
+        <button class="btn-outline" type="button" onclick="closeTrashModal()">إلغاء</button>
       </div>
     </div>
   </div>
@@ -511,6 +821,10 @@
     let allCustomers = [];
     let allTransactions = [];
     let pendingTireEdits = {};
+    let isTrashViewOpen = false;
+    let trashItems = [];
+    let activeTrashEntryId = null;
+    let pendingTrashActionType = null;
 
     const deleteModeState = {
       types: false,
@@ -518,6 +832,163 @@
       customers: false,
       tx: false
     };
+
+    function getTrashStorageKey() {
+      const uid = currentUser?.id || "guest";
+      return `fms_trash_bin_${uid}`;
+    }
+
+    function loadTrashItems() {
+      try {
+        const raw = localStorage.getItem(getTrashStorageKey());
+        const parsed = raw ? JSON.parse(raw) : [];
+        trashItems = Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        trashItems = [];
+      }
+    }
+
+    function saveTrashItems() {
+      try {
+        localStorage.setItem(getTrashStorageKey(), JSON.stringify(trashItems));
+      } catch (_) {}
+    }
+
+    function addToTrash(scope, record, labelName) {
+      loadTrashItems();
+      const deletedAt = new Date().toISOString();
+      const entry = {
+        trash_id: `${scope}_${record.id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        scope,
+        record,
+        label_name: labelName,
+        deleted_at: deletedAt
+      };
+      trashItems.push(entry);
+      saveTrashItems();
+      if (isTrashViewOpen) {
+        renderTrashPage();
+      }
+    }
+
+    function openTrashPage() {
+      isTrashViewOpen = true;
+      loadTrashItems();
+      ["transactions", "goods", "customers"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.remove("active");
+        document.getElementById(`view-${t}`).classList.add("hidden");
+      });
+      document.getElementById("view-trash").classList.remove("hidden");
+      renderTrashPage();
+    }
+
+    function closeTrashPage() {
+      isTrashViewOpen = false;
+      document.getElementById("view-trash").classList.add("hidden");
+      switchTab("transactions");
+    }
+
+    function getSortedTrashNewestFirst() {
+      return [...trashItems].sort((a, b) => new Date(b.deleted_at) - new Date(a.deleted_at));
+    }
+
+    function renderTrashPage() {
+      loadTrashItems();
+      const container = document.getElementById("trash-items-list");
+      const sorted = getSortedTrashNewestFirst();
+
+      if (!sorted.length) {
+        container.innerHTML = "<p>سلة المحذوفات فارغة حالياً.</p>";
+        return;
+      }
+
+      const total = sorted.length;
+      container.innerHTML = sorted.map((item, idx) => {
+        const rankNumber = total - idx;
+        const dt = new Date(item.deleted_at).toLocaleString("ar-EG");
+        return `
+          <div class="trash-item-card">
+            <div class="trash-item-info">
+              <span class="trash-rank-badge">${rankNumber}</span>
+              <div>
+                <div class="tx-main">${item.label_name}</div>
+                <div class="tx-sub">${dt}</div>
+              </div>
+            </div>
+            <button class="trash-more-btn" type="button" title="خيارات" aria-label="خيارات" onclick="openTrashModal('${item.trash_id}')">⋮</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openTrashModal(trashId) {
+      activeTrashEntryId = trashId;
+      pendingTrashActionType = null;
+      document.getElementById("trash-modal-text").textContent = "اختر الإجراء المطلوب";
+      document.getElementById("trash-modal-step-choice").classList.remove("hidden");
+      document.getElementById("trash-modal-step-confirm").classList.add("hidden");
+      document.getElementById("trash-action-modal").classList.remove("hidden");
+    }
+
+    function selectTrashActionStep(actionType) {
+      pendingTrashActionType = actionType;
+      document.getElementById("trash-modal-step-choice").classList.add("hidden");
+      document.getElementById("trash-modal-step-confirm").classList.remove("hidden");
+
+      const confirmBtn = document.getElementById("trash-confirm-execute-btn");
+      if (actionType === "delete") {
+        document.getElementById("trash-modal-text").textContent = "لتأكيد الحذف اضغط تأكيد";
+        confirmBtn.className = "btn-danger";
+      } else {
+        document.getElementById("trash-modal-text").textContent = "لتأكيد الاستعادة اضغط تأكيد";
+        confirmBtn.className = "btn-navy";
+      }
+    }
+
+    function closeTrashModal() {
+      activeTrashEntryId = null;
+      pendingTrashActionType = null;
+      document.getElementById("trash-action-modal").classList.add("hidden");
+    }
+
+    async function executeTrashAction() {
+      if (!activeTrashEntryId || !pendingTrashActionType) return;
+      loadTrashItems();
+      const idx = trashItems.findIndex(x => x.trash_id === activeTrashEntryId);
+      if (idx === -1) {
+        closeTrashModal();
+        return;
+      }
+
+      const entry = trashItems[idx];
+
+      if (pendingTrashActionType === "delete") {
+        trashItems.splice(idx, 1);
+        saveTrashItems();
+        closeTrashModal();
+        renderTrashPage();
+        return;
+      }
+
+      if (pendingTrashActionType === "restore") {
+        const rec = { ...entry.record };
+        if (entry.scope === "types") {
+          await sb.from("tire_types").upsert(rec, { onConflict: "id" });
+        } else if (entry.scope === "tires") {
+          await sb.from("tires").upsert(rec, { onConflict: "id" });
+        } else if (entry.scope === "customers") {
+          await sb.from("customers").upsert(rec, { onConflict: "id" });
+        } else if (entry.scope === "tx") {
+          await sb.from("transactions").upsert(rec, { onConflict: "id" });
+        }
+
+        trashItems.splice(idx, 1);
+        saveTrashItems();
+        closeTrashModal();
+        await loadAllData();
+        renderTrashPage();
+      }
+    }
 
     function getEnteredSellerName() {
       const val = document.getElementById("auth-seller-name")?.value.trim();
@@ -577,6 +1048,7 @@
     async function initApp() {
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("app-section").classList.remove("hidden");
+      loadTrashItems();
       await loadSellerProfile();
       await loadAllData();
     }
@@ -603,6 +1075,8 @@
     }
 
     function switchTab(tab) {
+      isTrashViewOpen = false;
+      document.getElementById("view-trash").classList.add("hidden");
       ["transactions", "goods", "customers"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
@@ -676,7 +1150,31 @@
       const ids = Array.from(document.querySelectorAll(selector)).map(cb => cb.value);
       if (!ids.length) return;
 
+      const custMap = Object.fromEntries(allCustomers.map(c => [c.id, c.name]));
+
       for (const id of ids) {
+        let matchedRecord = null;
+        let labelName = "";
+
+        if (scope === "types") {
+          matchedRecord = allTireTypes.find(x => String(x.id) === String(id));
+          labelName = `نوع: ${matchedRecord?.type_name || id}`;
+        } else if (scope === "tires") {
+          matchedRecord = allTires.find(x => String(x.id) === String(id));
+          labelName = `إطار مقاس: ${matchedRecord?.tire_size || id}`;
+        } else if (scope === "customers") {
+          matchedRecord = allCustomers.find(x => String(x.id) === String(id));
+          labelName = `عميل: ${matchedRecord?.name || id}`;
+        } else if (scope === "tx") {
+          matchedRecord = allTransactions.find(x => String(x.id) === String(id));
+          const cName = custMap[matchedRecord?.customer_id] || "عميل";
+          labelName = `معاملة: ${cName} — ${matchedRecord?.item_description || ""}`;
+        }
+
+        if (matchedRecord) {
+          addToTrash(scope, matchedRecord, labelName);
+        }
+
         await sb.from(tableName).delete().eq("id", id);
       }
 
@@ -719,6 +1217,7 @@
       renderCustomers(allCustomers);
       populateSelects(allCustomers, allTires);
       renderTodayTransactions(allTransactions, allCustomers);
+      if (isTrashViewOpen) renderTrashPage();
     }
 
     function onAddTypeOrSizeClick() {
@@ -895,6 +1394,7 @@
         input.min = "0";
       }
       input.style.width = "100%";
+      input.style.minWidth = "90px";
       input.style.padding = "6px 8px";
       input.style.fontSize = "inherit";
       input.style.boxSizing = "border-box";
@@ -1126,6 +1626,18 @@
       document.getElementById("tx-qty").classList.toggle("hidden", type === "payment");
     }
 
+    function cancelTxForm() {
+      document.getElementById("tx-customer-select").value = "";
+      document.getElementById("tx-type-select").value = "sale";
+      document.getElementById("tx-tire-select").value = "";
+      document.getElementById("tx-desc").value = "";
+      document.getElementById("tx-qty").value = "1";
+      document.getElementById("tx-total").value = "";
+      document.getElementById("tx-paid").value = "0";
+      onTxTypeChange();
+      document.getElementById("tx-form").style.display = "none";
+    }
+
     async function saveTransaction() {
       const customerId = document.getElementById("tx-customer-select").value;
       const txType = document.getElementById("tx-type-select").value;
@@ -1151,10 +1663,7 @@
         paid_amount: txType === "payment" ? (paid || total) : paid
       });
 
-      document.getElementById("tx-desc").value = "";
-      document.getElementById("tx-total").value = "";
-      document.getElementById("tx-paid").value = "0";
-      document.getElementById("tx-form").style.display = "none";
+      cancelTxForm();
       await loadAllData();
     }
 
