@@ -5,6 +5,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نظام إدارة لتاجر إطارات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -24,18 +27,18 @@
       --danger: #b91c1c;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
     body {
       background: linear-gradient(155deg, var(--bg-grad-start) 0%, var(--bg-grad-mid) 48%, var(--bg-grad-end) 100%);
       min-height: 100vh;
       color: var(--text-dark);
-      line-height: 1.6;
+      line-height: 1.65;
       padding: 16px;
       -webkit-tap-highlight-color: rgba(15, 41, 74, 0.12);
     }
@@ -112,7 +115,7 @@
 
     .seller-name {
       font-size: 26px;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text-dark);
       word-break: break-word;
     }
@@ -167,6 +170,96 @@
       flex-wrap: wrap;
     }
 
+    /* تثبيت الجزئية العلوية لصفحات المعاملات والبضائع والعملاء أثناء التمرير */
+    #view-transactions .panel-header,
+    #view-goods .panel-header,
+    #view-customers .panel-header {
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 0 8px 22px rgba(15, 41, 74, 0.12);
+    }
+
+    .tx-heading-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tx-title-trigger {
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: background-color 0.15s;
+    }
+
+    .tx-title-trigger:hover {
+      background-color: #e2e8f0;
+      color: var(--navy);
+    }
+
+    .tx-date-picker-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--navy);
+      border-radius: 8px;
+      padding: 3px 8px;
+    }
+
+    .tx-date-picker-box input[type="date"] {
+      width: auto;
+      min-height: 34px;
+      padding: 4px 8px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .tx-date-clear-btn {
+      background: #e2e8f0;
+      color: var(--text-dark);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tx-date-clear-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .tx-jump-notice {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+    }
+
+    .tx-card.tx-jump-highlight {
+      border-color: var(--blue-accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.25);
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    }
+
     .panel-actions {
       display: flex;
       gap: 8px;
@@ -176,7 +269,7 @@
 
     .panel-title {
       font-size: 20px;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text-dark);
     }
 
@@ -302,6 +395,8 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+      scroll-margin-top: 90px;
+      transition: box-shadow 0.2s, border-color 0.2s, background 0.2s;
     }
 
     .tx-left {
@@ -324,7 +419,7 @@
     }
 
     .tx-amount {
-      font-weight: 800;
+      font-weight: 700;
       font-size: 16px;
       color: var(--navy);
       white-space: nowrap;
@@ -353,7 +448,7 @@
     .trash-rank-badge {
       background: linear-gradient(180deg, #334155 0%, var(--navy) 100%);
       color: var(--surface-white);
-      font-weight: 800;
+      font-weight: 700;
       font-size: 13px;
       min-width: 30px;
       height: 30px;
@@ -374,7 +469,7 @@
       height: 38px;
       font-size: 20px;
       line-height: 1;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -412,7 +507,7 @@
 
     .trash-modal-title {
       font-size: 17px;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text-dark);
       margin-bottom: 16px;
     }
@@ -435,7 +530,7 @@
 
     .about-hero h2 {
       font-size: 24px;
-      font-weight: 800;
+      font-weight: 700;
       margin-bottom: 8px;
     }
 
@@ -475,7 +570,7 @@
       border-radius: 8px;
       background: linear-gradient(180deg, #173a66 0%, var(--navy) 100%);
       color: #ffffff;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 15px;
       display: inline-flex;
       align-items: center;
@@ -485,7 +580,7 @@
 
     .about-card h3 {
       font-size: 18px;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--navy);
     }
 
@@ -516,6 +611,7 @@
       height: auto;
       display: block;
       border-radius: 6px;
+      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
     }
 
     .table-responsive {
@@ -642,6 +738,13 @@
         border-radius: 10px;
       }
 
+      #view-transactions .panel-header,
+      #view-goods .panel-header,
+      #view-customers .panel-header {
+        top: 6px;
+        padding: 10px 12px;
+      }
+
       .seller-name {
         font-size: 21px;
       }
@@ -760,7 +863,15 @@
 
       <div id="view-transactions" class="panel">
         <div class="panel-header">
-          <div class="panel-title">معاملات اليوم</div>
+          <div class="tx-heading-wrap">
+            <div class="panel-title tx-title-trigger" title="اضغط لاختيار تاريخ والانتقال إليه" onclick="toggleTxDatePicker()">
+              <span>معاملات اليوم</span>
+            </div>
+            <div id="tx-date-picker-box" class="tx-date-picker-box hidden">
+              <input type="date" id="tx-jump-date" onchange="jumpToTransactionDate(this.value)" aria-label="اختر اليوم والشهر والسنة" />
+              <button type="button" class="tx-date-clear-btn" onclick="clearTxDateJump()">إخفاء</button>
+            </div>
+          </div>
           <div class="panel-actions">
             <button class="btn-navy" onclick="toggleForm('tx-form')">+ إضافة معامله</button>
             <button class="btn-outline" id="toggle-delete-tx-btn" onclick="toggleDeleteMode('tx')">حذف</button>
@@ -788,6 +899,7 @@
           </div>
         </div>
 
+        <div id="tx-jump-notice" class="tx-jump-notice hidden"></div>
         <div id="today-tx-list" class="tx-list"></div>
       </div>
 
@@ -902,7 +1014,7 @@
       <div class="about-hero">
         <h2>نظام إدارة تاجر الإطارات — كل حساباتك ومخزونك في مكان واحد</h2>
         <p>
-          منصة سحابية متكاملة صُممت خصيصاً لتجار وموزعي الإطارات لمتابعة المخزون بالماركة والمقاس، تسجيل المبيعات والتحصيلات اليومية، ومعرفة رصيد كل عميل بدقة من الموبايل أو التابلت أو اللابتوب.
+          منصة سحابية متكاملة مرتبطة بقاعدة بيانات Supabase وتعمل عبر المتصفح على الموبايل والتابلت واللابتوب؛ صُممت لتجار وموزعي الإطارات لمتابعة المخزون، تسجيل المبيعات والتحصيلات، وضبط أرصدة العملاء بدقة وتنظيم.
         </p>
       </div>
 
@@ -912,10 +1024,11 @@
             <span class="about-step-num">1</span>
             <h3>إدارة البضائع والأنواع والمقاسات</h3>
           </div>
-          <p>نظّم مخزونك حسب الماركة (مثل ميشلان، بريدجستون، لاسا) مع حساب تلقائي للعدد وإجمالي قيمة البضاعة.</p>
+          <p>نظّم مخزونك حسب الماركة أو النوع (مثل ميشلان، بريدجستون، نقل) مع حساب تلقائي للعدد وإجمالي قيمة البضاعة.</p>
           <ul class="about-list">
-            <li>إضافة نوع جديد بضغطة واحدة ثم الدخول إليه لإضافة المقاسات والكميات والأسعار.</li>
-            <li>تعديل أي مقاس أو عدد أو سعر مباشرة بالضغط على الخلية داخل الجدول ثم حفظ التعديلات.</li>
+            <li>إضافة نوع جديد ثم الدخول إليه لتسجيل المقاسات والعدد المتاح وسعر الإطار الواحد.</li>
+            <li>تعديل أي مقاس أو عدد أو سعر مباشرة بالضغط على الخلية داخل الجدول وحفظ التعديلات بضغطة واحدة.</li>
+            <li>ثبات شريط التحكم العلوي في صفحة البضائع أثناء التمرير لسهولة الوصول للأزرار.</li>
           </ul>
           <div class="about-mockup-frame">
             <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">
@@ -938,12 +1051,13 @@
         <div class="about-card">
           <div class="about-card-head">
             <span class="about-step-num">2</span>
-            <h3>تسجيل معاملات اليوم</h3>
+            <h3>سجل المعاملات والبحث بالتاريخ</h3>
           </div>
-          <p>سجّل كل حركة بيع إطارات أو سداد دفعة نقدية خلال اليوم مع ربطها بالعميل وبصنف الإطار من المخزون.</p>
+          <p>تظهر المعاملات مترتبة من الأحدث فوق إلى الأقدم تحت، وتبقى محفوظة على المدى الطويل مع إمكانية الانتقال لتاريخ محدد بسهولة.</p>
           <ul class="about-list">
-            <li>تحديد العميل، نوع العملية (بيع أو سداد)، الكمية، إجمالي المبلغ، والمدفوع الآن.</li>
-            <li>زر إلغاء سريع لتفريغ النموذج في أي لحظة قبل الحفظ.</li>
+            <li>إضافة معاملة «بيع إطارات» أو «سداد دفعة نقدية» وتحديد إجمالي المبلغ والمدفوع الآن.</li>
+            <li>الضغط على عنوان «معاملات اليوم» يفتح منتقي التاريخ (يوم / شهر / سنة) للانتقال السريع لأول معاملة في ذلك اليوم.</li>
+            <li>تثبيت شريط العنوان والأزرار أعلى الشاشة أثناء التمرير للبحث بين المعاملات.</li>
           </ul>
           <div class="about-mockup-frame">
             <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">
@@ -967,10 +1081,10 @@
             <span class="about-step-num">3</span>
             <h3>حسابات وأرصدة العملاء</h3>
           </div>
-          <p>ملف مستقل لكل عميل يوضح صافي المبلغ المستحق عليه أو له، مع كشف حساب كامل مرتب بالتاريخ والوقت.</p>
+          <p>ملف مستقل لكل عميل يوضح صافي الرصيد المستحق عليه أو له، مع سجل كامل لمعاملاته مرتباً بالتاريخ والوقت، وشريط تحكم ثابت أثناء التمرير.</p>
           <ul class="about-list">
             <li>عرض واضح لحالة الحساب (عليه للتاجر، له عند التاجر، أو خالص).</li>
-            <li>الضغط على كارت أي عميل يفتح سجل معاملاته التفصيلي فوراً.</li>
+            <li>الضغط على كارت أي عميل يفتح سجل معاملاته التفصيلي فوراً مهما مرّ وقت على المعاملة.</li>
           </ul>
           <div class="about-mockup-frame">
             <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">
@@ -981,8 +1095,8 @@
               <rect x="16" y="68" width="328" height="66" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
               <text x="332" y="88" fill="#0f294a" font-size="11" font-weight="bold" text-anchor="end">سجل التعاملات (مرتب بالتاريخ والوقت)</text>
               <line x1="26" y1="96" x2="334" y2="96" stroke="#cbd5e1"/>
-              <text x="332" y="114" fill="#475569" font-size="10" text-anchor="end">بيع 4 إطارات — 12/12/2026 04:30 م</text>
-              <text x="28" y="114" fill="#0f294a" font-size="10" font-weight="bold">4,250 ج.م</text>
+              <text x="332" y="114" fill="#475569" font-size="10" text-anchor="end">بيع 4 إطارات — 12/12/2026 04:30 PM</text>
+              <text x="28" y="114" fill="#0f294a" font-size="10" font-weight="bold">4,250.00 ج.م</text>
             </svg>
           </div>
         </div>
@@ -992,7 +1106,7 @@
             <span class="about-step-num">4</span>
             <h3>سلة المحذوفات والاستعادة الآمنة</h3>
           </div>
-          <p>أي معاملة أو نوع أو إطار أو عميل يتم حذفه يُحفظ تلقائياً في سلة المحذوفات ولا يضيع أبداً إلا بقرارك.</p>
+          <p>أي معاملة أو نوع أو إطار أو عميل يتم حذفه يُحفظ في سلة المحذوفات ولا يضيع إلا بعد تأكيد الحذف النهائي.</p>
           <ul class="about-list">
             <li>ترتيب من الأحدث إلى الأقدم مع ترقيم يبدأ برقم 1 للأقدم.</li>
             <li>قائمة خيارات (⋮) لاستعادة العنصر إلى مكانه الأصلي أو حذفه نهائياً مع خطوة تأكيد.</li>
@@ -1004,7 +1118,7 @@
               <circle cx="326" cy="38" r="11" fill="#0f294a"/>
               <text x="326" y="42" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">2</text>
               <text x="306" y="35" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="end">معاملة: عميل — ميشلان</text>
-              <text x="306" y="50" fill="#475569" font-size="9.5" text-anchor="end">13/12/2026 01:45 ص</text>
+              <text x="306" y="50" fill="#475569" font-size="9.5" text-anchor="end">13/12/2026 01:45 AM</text>
               <rect x="26" y="26" width="24" height="24" rx="6" fill="#ffffff" stroke="#94a3b8"/>
               <text x="38" y="43" fill="#0f294a" font-size="14" font-weight="bold" text-anchor="middle">⋮</text>
               <rect x="90" y="72" width="180" height="64" rx="8" fill="#ffffff" stroke="#0f294a" stroke-width="1.5"/>
@@ -1012,6 +1126,33 @@
               <text x="180" y="96" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">استعادة</text>
               <rect x="106" y="108" width="148" height="20" rx="5" fill="#b91c1c"/>
               <text x="180" y="122" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">حذف نهائي</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="about-card">
+          <div class="about-card-head">
+            <span class="about-step-num">5</span>
+            <h3>فايدة الموقع وطرق الاستخدام</h3>
+          </div>
+          <p>يغنيك الموقع عن الدفاتر الورقية والحسابات اليدوية؛ يمنحك رؤية فورية لقيمة البضاعة وأرصدة العملاء، ويسهّل الوصول لأي معاملة قديمة أو حديثة.</p>
+          <ul class="about-list">
+            <li><strong>طرق الاستخدام:</strong> سجّل دخولك أو أنشئ حساباً باسمك، أضف أنواع البضائع ومقاساتها، أضف العملاء، ثم سجّل المبيعات والدفعات أولاً بأول.</li>
+            <li><strong>للبحث السريع:</strong> مرّر للأسفل لرؤية المعاملات من الأحدث للأقدم، أو اضغط على العنوان لاختيار التاريخ والانتقال إليه مباشرة مع تثبيت الشريط العلوي في المعاملات والبضائع والعملاء.</li>
+          </ul>
+          <div class="about-mockup-frame">
+            <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="150" rx="8" fill="#f8fafc"/>
+              <rect x="16" y="14" width="328" height="30" rx="7" fill="#0f294a"/>
+              <text x="330" y="33" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="end">شريط ثابت أثناء التمرير + انتقال بالتاريخ</text>
+              <rect x="16" y="54" width="158" height="80" rx="8" fill="#e2e8f0" stroke="#94a3b8"/>
+              <text x="162" y="76" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="end">فايدة الموقع</text>
+              <text x="162" y="96" fill="#475569" font-size="9.5" text-anchor="end">• متابعة المخزون والأرصدة</text>
+              <text x="162" y="114" fill="#475569" font-size="9.5" text-anchor="end">• حفظ آمن وسلة محذوفات</text>
+              <rect x="186" y="54" width="158" height="80" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+              <text x="332" y="76" fill="#0f294a" font-size="11" font-weight="bold" text-anchor="end">طرق الاستخدام</text>
+              <text x="332" y="96" fill="#1e3a8a" font-size="9.5" text-anchor="end">• بضائع ← عملاء ← معاملات</text>
+              <text x="332" y="114" fill="#1e3a8a" font-size="9.5" text-anchor="end">• اضغط العنوان لفتح التاريخ</text>
             </svg>
           </div>
         </div>
@@ -1055,6 +1196,7 @@
     let trashItems = [];
     let activeTrashEntryId = null;
     let pendingTrashActionType = null;
+    let jumpHighlightTimer = null;
 
     const deleteModeState = {
       types: false,
@@ -1062,6 +1204,33 @@
       customers: false,
       tx: false
     };
+
+    function formatNum(val, decimals = 0) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return decimals > 0 ? (0).toFixed(decimals) : "0";
+      return n.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatMoney(val) {
+      return `${formatNum(val, 2)} ج.م`;
+    }
+
+    function formatDateTimeEn(isoStr) {
+      if (!isoStr) return "";
+      const dt = new Date(isoStr);
+      if (Number.isNaN(dt.getTime())) return String(isoStr);
+      return dt.toLocaleString("en-GB", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
 
     function openAboutFromAuth() {
       aboutOpenedFromAuth = true;
@@ -1160,7 +1329,7 @@
       const total = sorted.length;
       container.innerHTML = sorted.map((item, idx) => {
         const rankNumber = total - idx;
-        const dt = new Date(item.deleted_at).toLocaleString("ar-EG");
+        const dt = formatDateTimeEn(item.deleted_at);
         return `
           <div class="trash-item-card">
             <div class="trash-item-info">
@@ -1344,6 +1513,71 @@
       el.style.display = el.style.display === "block" ? "none" : "block";
     }
 
+    function toggleTxDatePicker() {
+      const box = document.getElementById("tx-date-picker-box");
+      const input = document.getElementById("tx-jump-date");
+      const willOpen = box.classList.contains("hidden");
+      box.classList.toggle("hidden", !willOpen);
+      if (willOpen && input) {
+        if (!input.value) {
+          input.value = getLocalDateInputValue(new Date());
+        }
+        input.focus();
+      }
+    }
+
+    function clearTxDateJump() {
+      document.getElementById("tx-date-picker-box").classList.add("hidden");
+      document.getElementById("tx-jump-notice").classList.add("hidden");
+      document.querySelectorAll("#today-tx-list .tx-card.tx-jump-highlight").forEach(el => {
+        el.classList.remove("tx-jump-highlight");
+      });
+    }
+
+    function getLocalDateInputValue(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTxLocalDateStr(isoStr) {
+      if (!isoStr) return "";
+      const dt = new Date(isoStr);
+      if (Number.isNaN(dt.getTime())) return String(isoStr).slice(0, 10);
+      return getLocalDateInputValue(dt);
+    }
+
+    function jumpToTransactionDate(selectedDate) {
+      const notice = document.getElementById("tx-jump-notice");
+      document.querySelectorAll("#today-tx-list .tx-card.tx-jump-highlight").forEach(el => {
+        el.classList.remove("tx-jump-highlight");
+      });
+
+      if (!selectedDate) {
+        notice.classList.add("hidden");
+        return;
+      }
+
+      const cards = Array.from(document.querySelectorAll("#today-tx-list .tx-card[data-tx-date]"));
+      const targetCard = cards.find(card => card.getAttribute("data-tx-date") === selectedDate);
+
+      if (!targetCard) {
+        notice.textContent = `لا توجد معاملات مسجلة في التاريخ ${selectedDate}.`;
+        notice.classList.remove("hidden");
+        return;
+      }
+
+      notice.classList.add("hidden");
+      targetCard.classList.add("tx-jump-highlight");
+      targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      if (jumpHighlightTimer) clearTimeout(jumpHighlightTimer);
+      jumpHighlightTimer = setTimeout(() => {
+        targetCard.classList.remove("tx-jump-highlight");
+      }, 2400);
+    }
+
     function toggleDeleteMode(scope) {
       deleteModeState[scope] = !deleteModeState[scope];
       syncDeleteUi(scope);
@@ -1464,7 +1698,7 @@
 
       const totalInventory = allTires.reduce((sum, t) => sum + (Number(t.quantity) * Number(t.unit_price)), 0);
       document.getElementById("total-inventory-display").textContent =
-        `إجمالي سعر البضاعة: ${totalInventory.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+        `إجمالي سعر البضاعة: ${formatMoney(totalInventory)}`;
 
       if (!selectedTypeId) {
         renderTireTypes(allTireTypes, allTires);
@@ -1542,8 +1776,8 @@
         };
         btn.innerHTML = `
           <h3>${type.type_name}</h3>
-          <div class="meta">العدد: ${qtySum} إطار</div>
-          <div class="meta">إجمالي السعر: ${valSum.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
+          <div class="meta">العدد: ${formatNum(qtySum)} إطار</div>
+          <div class="meta">إجمالي السعر: ${formatMoney(valSum)}</div>
         `;
         wrap.appendChild(btn);
         grid.appendChild(wrap);
@@ -1596,7 +1830,7 @@
       const summaryEl = document.getElementById("selected-type-summary");
       summaryEl.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-          <span id="type-summary-text">إجمالي العدد: ${qtySum} إطار | إجمالي سعر النوع: ${valSum.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</span>
+          <span id="type-summary-text">إجمالي العدد: ${formatNum(qtySum)} إطار | إجمالي سعر النوع: ${formatMoney(valSum)}</span>
           <div class="panel-actions">
             <button id="save-inline-edits-btn" class="btn-navy" type="button" style="display:none;" onclick="saveInlineTireEdits()">حفظ التعديلات</button>
             <button id="toggle-delete-tires-btn" class="btn-outline ${selecting ? "hidden" : ""}" type="button" onclick="toggleDeleteMode('tires')">حذف</button>
@@ -1612,7 +1846,9 @@
 
       const tbody = document.getElementById("tires-table-body");
       tbody.innerHTML = items.map(item => {
-        const lineTotal = Number(item.quantity || 0) * Number(item.unit_price || 0);
+        const q = Number(item.quantity || 0);
+        const p = Number(item.unit_price || 0);
+        const lineTotal = q * p;
         return `
           <tr data-tire-id="${item.id}">
             <td class="tires-select-col ${selecting ? "" : "hidden"}">
@@ -1621,13 +1857,13 @@
             <td class="editable-cell" data-field="tire_size" data-value="${escapeAttr(item.tire_size)}" onclick="startInlineEdit(this, '${item.id}', 'tire_size', 'text')">
               <strong>${item.tire_size}</strong>
             </td>
-            <td class="editable-cell" data-field="quantity" data-value="${Number(item.quantity || 0)}" onclick="startInlineEdit(this, '${item.id}', 'quantity', 'number')">
-              ${Number(item.quantity || 0)}
+            <td class="editable-cell" data-field="quantity" data-value="${q}" onclick="startInlineEdit(this, '${item.id}', 'quantity', 'number')">
+              ${formatNum(q)}
             </td>
-            <td class="editable-cell" data-field="unit_price" data-value="${Number(item.unit_price || 0)}" onclick="startInlineEdit(this, '${item.id}', 'unit_price', 'number')">
-              ${Number(item.unit_price || 0).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م
+            <td class="editable-cell" data-field="unit_price" data-value="${p}" onclick="startInlineEdit(this, '${item.id}', 'unit_price', 'number')">
+              ${formatMoney(p)}
             </td>
-            <td class="row-line-total">${lineTotal.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</td>
+            <td class="row-line-total">${formatMoney(lineTotal)}</td>
           </tr>
         `;
       }).join("");
@@ -1686,9 +1922,9 @@
         const rowSize = row.querySelector('[data-field="tire_size"]').getAttribute("data-value") || "";
 
         row.querySelector('[data-field="tire_size"]').innerHTML = `<strong>${rowSize}</strong>`;
-        row.querySelector('[data-field="quantity"]').textContent = rowQty;
-        row.querySelector('[data-field="unit_price"]').textContent = `${rowPrice.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
-        row.querySelector(".row-line-total").textContent = `${(rowQty * rowPrice).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+        row.querySelector('[data-field="quantity"]').textContent = formatNum(rowQty);
+        row.querySelector('[data-field="unit_price"]').textContent = formatMoney(rowPrice);
+        row.querySelector(".row-line-total").textContent = formatMoney(rowQty * rowPrice);
 
         updateSummaryAndSaveBtn();
       };
@@ -1705,9 +1941,9 @@
           const rowPrice = Number(row.querySelector('[data-field="unit_price"]').getAttribute("data-value") || 0);
           const rowSize = row.querySelector('[data-field="tire_size"]').getAttribute("data-value") || "";
           row.querySelector('[data-field="tire_size"]').innerHTML = `<strong>${rowSize}</strong>`;
-          row.querySelector('[data-field="quantity"]').textContent = rowQty;
-          row.querySelector('[data-field="unit_price"]').textContent = `${rowPrice.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
-          row.querySelector(".row-line-total").textContent = `${(rowQty * rowPrice).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+          row.querySelector('[data-field="quantity"]').textContent = formatNum(rowQty);
+          row.querySelector('[data-field="unit_price"]').textContent = formatMoney(rowPrice);
+          row.querySelector(".row-line-total").textContent = formatMoney(rowQty * rowPrice);
         }
       });
     }
@@ -1726,7 +1962,7 @@
 
       const summaryText = document.getElementById("type-summary-text");
       if (summaryText) {
-        summaryText.textContent = `إجمالي العدد: ${qtySum} إطار | إجمالي سعر النوع: ${valSum.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`;
+        summaryText.textContent = `إجمالي العدد: ${formatNum(qtySum)} إطار | إجمالي سعر النوع: ${formatMoney(valSum)}`;
       }
 
       const hasChanges = Object.keys(pendingTireEdits).length > 0;
@@ -1797,9 +2033,9 @@
       customers.forEach(c => {
         const bal = Number(c.net_balance);
         const balLabel = bal > 0
-          ? `عليه للتاجر: ${bal.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
+          ? `عليه للتاجر: ${formatMoney(bal)}`
           : bal < 0
-            ? `له عند التاجر: ${Math.abs(bal).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
+            ? `له عند التاجر: ${formatMoney(Math.abs(bal))}`
             : "الحساب خالص (0.00 ج.م)";
 
         const wrap = document.createElement("div");
@@ -1837,9 +2073,9 @@
 
       const bal = Number(customer.net_balance);
       const balText = bal > 0
-        ? `إجمالي المبلغ المستحق عليه للتاجر: ${bal.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
+        ? `إجمالي المبلغ المستحق عليه للتاجر: ${formatMoney(bal)}`
         : bal < 0
-          ? `إجمالي المبلغ المستحق له عند التاجر: ${Math.abs(bal).toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م`
+          ? `إجمالي المبلغ المستحق له عند التاجر: ${formatMoney(Math.abs(bal))}`
           : "الرصيد: 0.00 ج.م (خالص)";
       document.getElementById("profile-customer-balance").textContent = balText;
 
@@ -1851,7 +2087,7 @@
 
       const container = document.getElementById("profile-tx-list");
       container.innerHTML = (txs || []).map(tx => {
-        const dt = new Date(tx.created_at).toLocaleString("ar-EG");
+        const dt = formatDateTimeEn(tx.created_at);
         const amt = tx.transaction_type === "sale" ? Number(tx.total_amount) : Number(tx.paid_amount);
         return `
         <div class="tx-card">
@@ -1859,7 +2095,7 @@
             <div class="tx-main">${tx.item_description}</div>
             <div class="tx-sub">${dt}</div>
           </div>
-          <div class="tx-amount">${amt.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
+          <div class="tx-amount">${formatMoney(amt)}</div>
         </div>
       `;
       }).join("") || "<p>لا توجد معاملات مسجلة لهذا العميل بعد.</p>";
@@ -1873,7 +2109,7 @@
 
       const tSel = document.getElementById("tx-tire-select");
       tSel.innerHTML = '<option value="">اختياري: ربط بإطار من المخزون</option>' +
-        tires.map(t => `<option value="${t.id}" data-label="${t.tire_size}">${t.tire_size} (متاح: ${t.quantity})</option>`).join("");
+        tires.map(t => `<option value="${t.id}" data-label="${t.tire_size}">${t.tire_size} (متاح: ${formatNum(t.quantity)})</option>`).join("");
     }
 
     function onTxTypeChange() {
@@ -1924,17 +2160,17 @@
     }
 
     function renderTodayTransactions(txs, customers) {
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const todayTxs = txs.filter(t => (t.created_at || "").slice(0, 10) === todayStr);
+      const sortedTxs = [...(txs || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       const custMap = Object.fromEntries(customers.map(c => [c.id, c.name]));
       const selecting = deleteModeState.tx;
 
       const container = document.getElementById("today-tx-list");
-      container.innerHTML = todayTxs.map(tx => {
-        const dt = new Date(tx.created_at).toLocaleString("ar-EG");
+      container.innerHTML = sortedTxs.map(tx => {
+        const dt = formatDateTimeEn(tx.created_at);
+        const txDateStr = getTxLocalDateStr(tx.created_at);
         const amt = tx.transaction_type === "sale" ? Number(tx.total_amount) : Number(tx.paid_amount);
         return `
-        <div class="tx-card">
+        <div class="tx-card" data-tx-date="${txDateStr}">
           <div class="tx-left">
             ${selecting ? `<input type="checkbox" class="delete-check" data-scope="tx" value="${tx.id}" />` : ""}
             <div>
@@ -1942,10 +2178,16 @@
               <div class="tx-sub">${dt}</div>
             </div>
           </div>
-          <div class="tx-amount">${amt.toLocaleString("ar-EG", { minimumFractionDigits: 2 })} ج.م</div>
+          <div class="tx-amount">${formatMoney(amt)}</div>
         </div>
       `;
-      }).join("") || "<p>لا توجد معاملات مسجلة اليوم بعد.</p>";
+      }).join("") || "<p>لا توجد معاملات مسجلة بعد.</p>";
+
+      const activeJumpDate = document.getElementById("tx-jump-date")?.value;
+      const isPickerVisible = !document.getElementById("tx-date-picker-box")?.classList.contains("hidden");
+      if (isPickerVisible && activeJumpDate) {
+        jumpToTransactionDate(activeJumpDate);
+      }
     }
 
     (async () => {
